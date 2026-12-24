@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Local LLM v2.9 — from download to working, demonstrated</title>
+<title>Local LLM v1.0 — from download to working, demonstrated</title>
 <style>
 body{font-family:Segoe UI,Arial,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1c1e21;line-height:1.5}
 h1{font-size:24px} h2{font-size:19px;margin-top:34px;border-bottom:2px solid #d0d7de;padding-bottom:4px}
@@ -10,7 +10,7 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
 .copybtn{display:inline-block;margin:10px 0 4px;background:#0969da;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:14px}
 .small{color:#57606a;font-size:13px}
 </style></head><body>
-<h1>Local LLM v2.9 — from download to working</h1>
+<h1>Local LLM v1.0 — from download to working</h1>
 <p>This is the whole process a friend goes through, demonstrated for real on Muse's test computer (Dec 23, 2026): the exact zip a friend receives, unzipped, started, checked, and used to answer a question. The two steps that can only happen on a Windows PC — double-clicking run.bat and downloading the models into LM Studio — are marked; everything else below really ran.</p>
 
 
@@ -36,7 +36,7 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
     &quot;/api/models/download&quot;: {&quot;error&quot;: &quot;Downloads happen in the real app on your PC.&quot;},
     &quot;/api/models/delete&quot;: {&quot;error&quot;: &quot;Deleting happens in the real app on your PC.&quot;}
   };
-  var JOB = {&quot;status&quot;: &quot;done&quot;, &quot;stage&quot;: &quot;Done&quot;, &quot;final&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;draft&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;review&quot;: &quot;VERDICT: PASS&quot;, &quot;check_note&quot;: &quot;&quot;, &quot;revised&quot;: false, &quot;sources&quot;: [], &quot;static_check&quot;: &quot;1 bash block(s) found, but shellcheck is not installed on this PC yet \u2014 static check skipped, nothing was run.&quot;, &quot;finished&quot;: 1798091064.1556942};
+  var JOB = {&quot;status&quot;: &quot;done&quot;, &quot;stage&quot;: &quot;Done&quot;, &quot;final&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;draft&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;review&quot;: &quot;VERDICT: PASS&quot;, &quot;check_note&quot;: &quot;&quot;, &quot;revised&quot;: false, &quot;sources&quot;: [], &quot;static_check&quot;: &quot;1 bash block(s) found, but shellcheck is not installed on this PC yet \u2014 static check skipped, nothing was run.&quot;, &quot;finished&quot;: 1798092518.9835124};
   var realFetch = window.fetch;
   window.fetch = function(url, opts){
     var u = String(url);
@@ -47,7 +47,7 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
 })();
 &lt;/script&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-&lt;title&gt;Local LLM v2.9&lt;/title&gt;
+&lt;title&gt;Local LLM v1.0&lt;/title&gt;
 &lt;style&gt;
  body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
@@ -69,10 +69,11 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
  #adviceOut div{margin:3px 0}
  #helperLog div{margin:6px 0}
  #helperLog strong{color:#9ec1ff}
+ .exitbar{position:sticky;top:0;z-index:60;background:#111;padding:8px 0;border-bottom:1px solid #333}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-&lt;h2&gt;Local LLM v2.9&lt;/h2&gt;
-&lt;p&gt;&lt;button id=&quot;exitBtn&quot; type=&quot;button&quot; style=&quot;font-size:1.05em;padding:10px 18px&quot;&gt;&lt;strong&gt;Close everything — stop the app and LM Studio&lt;/strong&gt;&lt;/button&gt;&lt;/p&gt;
-&lt;p class=&quot;muted&quot;&gt;Always here at the top. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.&lt;/p&gt;
+&lt;h2&gt;Local LLM v1.0&lt;/h2&gt;
+&lt;div class=&quot;exitbar&quot;&gt;&lt;button id=&quot;exitBtn&quot; type=&quot;button&quot; style=&quot;font-size:0.92em;padding:7px 14px;border-radius:999px;background:#a33327&quot;&gt;&lt;strong&gt;Close everything — stop the app and LM Studio&lt;/strong&gt;&lt;/button&gt;&lt;span id=&quot;barStatus&quot; class=&quot;muted&quot; style=&quot;margin-left:12px;font-size:0.92em&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;p class=&quot;muted&quot;&gt;This button stays pinned at the top of the page as you scroll, so it is always within reach if you change your mind. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.&lt;/p&gt;
 &lt;div class=&quot;card&quot;&gt;
  &lt;div class=&quot;row&quot;&gt;&lt;strong&gt;Models&lt;/strong&gt;&lt;span class=&quot;muted&quot; id=&quot;modelStatus&quot;&gt;loading from LM Studio…&lt;/span&gt;&lt;/div&gt;
  &lt;label&gt;Coding generator (Qwen3.8-27B)&lt;/label&gt;&lt;select id=&quot;m_coding&quot;&gt;&lt;/select&gt;
@@ -187,6 +188,8 @@ $(&#x27;cleanStart&#x27;).onclick=async()=&gt;{
  }catch(e){$(&#x27;cleanStart&#x27;).disabled=false;$(&#x27;restartStatus&#x27;).textContent=&#x27;Error: &#x27;+e.message;}
 };
 $(&#x27;exitBtn&#x27;).onclick=async()=&gt;{ if(!confirm(&#x27;Close everything? This stops the app and LM Studio, and nothing will keep running.&#x27;))return; try{ await fetch(&#x27;/api/exit&#x27;,{method:&#x27;POST&#x27;}); }catch(e){} document.body.innerHTML=&#x27;&lt;h2&gt;Everything is closed.&lt;/h2&gt;&lt;p&gt;Nothing is running in the background now. You can close this tab.&lt;/p&gt;&lt;p&gt;To use the app again, double-click run.bat in the app folder.&lt;/p&gt;&#x27;; };
+function syncBar(){const m=$(&#x27;modeBanner&#x27;).textContent.trim();const s=$(&#x27;stage&#x27;).textContent.trim();$(&#x27;barStatus&#x27;).textContent=s?m+&#x27; · &#x27;+s:m;}
+setInterval(syncBar,400);syncBar();
 $(&#x27;run&#x27;).onclick=async()=&gt;{
  const body={mode_set:document.querySelector(&#x27;input[name=set]:checked&#x27;).value,
              use_search:$(&#x27;useSearch&#x27;).checked,reasoning:$(&#x27;useReasoning&#x27;).checked,
@@ -304,15 +307,15 @@ loadMgr();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 
 <h2>Step 1 — Download the zip and unzip it</h2>
-<p>The friend gets one file, <strong>local-llm-v2.9-friends.zip</strong>. Unzipped, it is one folder with everything inside:</p>
-<pre>local-llm-v2.9/
+<p>The friend gets one file, <strong>local-llm-v1.0-friends.zip</strong>. Unzipped, it is one folder with everything inside:</p>
+<pre>local-llm-v1.0/
   run.bat            ← the only file they ever double-click
   app.py             ← the app itself
   updater.py         ← keeps it up to date and repairs it
   config.json        ← their settings (the only file ever saved)
   SETUP.md           ← the full guide, in plain words
   START HERE.txt
-  README-v2.9.md     ← what changed in this version
+  README-v1.0.md     ← what changed in this version
   close-app-tab.ps1, launcher-home.txt, version.txt
   test_app.py, test_updater.py  ← self-tests</pre>
 
@@ -320,7 +323,7 @@ loadMgr();
 <p>On Windows, run.bat does the whole start by itself: it fully restarts LM Studio (minimized), starts its server, runs the updater, then opens the app page in the browser. Nothing to type, nothing to install beyond Python and LM Studio (SETUP.md Parts 1–2 walk through those clicks).</p>
 <p>The updater's part really ran here on the unzipped folder — it checked the live update channel, found v2.9 current, and made the automatic backup:</p>
 <pre>Documents/LocalLLM-backup.zip   ✓ created by itself at start
-Update channel: halloweenboy99/local-llm-releases — v2.9 is current</pre>
+Update channel: halloweenboy99/local-llm-releases — v1.0 is current</pre>
 
 <h2>Step 3 — One click downloads the models: "Set it all up for me"</h2>
 <p>The app reads the PC (graphics card, memory, disk), picks the best models that fit it, and downloads exactly those through LM Studio — each file checked as it lands, and it stops with a plain report if anything fails. On a PC without LM Studio yet, it stops honestly instead of guessing:</p>
