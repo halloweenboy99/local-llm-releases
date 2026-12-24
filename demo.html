@@ -13,6 +13,296 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
 <h1>Local LLM v2.9 — from download to working</h1>
 <p>This is the whole process a friend goes through, demonstrated for real on Muse's test computer (Dec 23, 2026): the exact zip a friend receives, unzipped, started, checked, and used to answer a question. The two steps that can only happen on a Windows PC — double-clicking run.bat and downloading the models into LM Studio — are marked; everything else below really ran.</p>
 
+
+<h2>The actual application — a working copy</h2>
+<p>This is the app's own page, exactly as it opens on your PC, running here on the real answers captured in this demo. <strong>Type a question and press Run</strong> — you'll see the writer, checker, and final answer fill in, with its copy buttons (this copy answers with the Pi script run from Step 5, whichever question you type). Check my setup works too. (Model downloads and the LM Studio buttons are switched off in this copy; on your PC they do the real thing.)</p>
+<iframe title="Local LLM app — working demo copy" style="width:100%;height:1050px;border:2px solid #d0d7de;border-radius:10px;background:#fff" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;script&gt;
+(function(){
+  var R = {
+    &quot;/api/models&quot;: {&quot;models&quot;: [&quot;qwen3.8-27b&quot;, &quot;qwen3-32b-abliterated&quot;, &quot;minicpm5-15b&quot;], &quot;selected&quot;: {&quot;coding&quot;: &quot;qwen3.8-27b&quot;, &quot;unlocked&quot;: &quot;qwen3-32b-abliterated&quot;, &quot;checker&quot;: &quot;minicpm5-15b&quot;}, &quot;guessed&quot;: {&quot;coding&quot;: &quot;qwen3.8-27b&quot;, &quot;unlocked&quot;: &quot;qwen3-32b-abliterated&quot;, &quot;checker&quot;: &quot;minicpm5-15b&quot;}},
+    &quot;/api/health&quot;: {&quot;checks&quot;: [{&quot;name&quot;: &quot;LM Studio is answering&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;3 model(s) available.&quot;}, {&quot;name&quot;: &quot;Graphics card&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Couldn&#x27;t read it (no NVIDIA tool found). Check Task Manager \u2192 Performance \u2192 GPU, then find your size in SETUP.md&#x27;s tier table.&quot;}, {&quot;name&quot;: &quot;Computer memory (RAM)&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Couldn&#x27;t read it. Check Task Manager \u2192 Performance \u2192 Memory. 32 GB is comfortable; 16 GB is the floor for the standard tier.&quot;}, {&quot;name&quot;: &quot;Free disk space&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;246 GB free \u2014 enough for any tier&#x27;s downloads.&quot;}, {&quot;name&quot;: &quot;Model picks are set&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;All three picks are set.&quot;}, {&quot;name&quot;: &quot;Picked models are downloaded&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;All three are in LM Studio.&quot;}, {&quot;name&quot;: &quot;ShellCheck (script checker)&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Not installed \u2014 optional; without it scripts skip the safety read-through.&quot;}, {&quot;name&quot;: &quot;Search server&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Not reachable \u2014 fine; Search mode will say so and run offline instead.&quot;}], &quot;advice&quot;: {&quot;tier&quot;: &quot;Unknown&quot;, &quot;headline&quot;: &quot;Couldn&#x27;t read your graphics card, so I can&#x27;t place your tier automatically. Open Task Manager \u2192 Performance \u2192 GPU, read \&quot;Dedicated GPU memory\&quot;, and find your row in SETUP.md&#x27;s Step 0 table.&quot;, &quot;models&quot;: [], &quot;picks&quot;: [], &quot;notes&quot;: [], &quot;freshness&quot;: &quot;Model recommendations are the best current picks for each tier as of December 2026 \u2014 not just the package author&#x27;s own models. The keeper of this package refreshes them as better models come out.&quot;}},
+    &quot;/api/local-models&quot;: {&quot;tier&quot;: &quot;Unknown&quot;, &quot;plan&quot;: [], &quot;disk&quot;: [], &quot;log_keep_days&quot;: 7},
+    &quot;/api/run&quot;: {&quot;job_id&quot;: &quot;demo1&quot;},
+    &quot;/api/helper&quot;: {&quot;answer&quot;: &quot;The Setup helper answers using your own model on your own PC, so it stays quiet in this demo copy. In the real app it walks you through setup and optimizing, one step at a time.&quot;},
+    &quot;/api/exit&quot;: {},
+    &quot;/api/config&quot;: {&quot;ok&quot;: true},
+    &quot;/api/backup&quot;: {&quot;ok&quot;: true, &quot;path&quot;: &quot;Documents/LocalLLM-backup.zip&quot;, &quot;message&quot;: &quot;Demo copy - on your PC this button saves a backup zip into Documents (it also happens automatically at every start).&quot;},
+    &quot;/api/setup&quot;: {&quot;error&quot;: &quot;In this demo copy the one-click setup is off - on your PC it downloads and checks each model for real.&quot;},
+    &quot;/api/setup-status&quot;: {&quot;error&quot;: &quot;In this demo copy the one-click setup is off - on your PC it downloads and checks each model for real.&quot;},
+    &quot;/api/restart-lmstudio&quot;: {&quot;error&quot;: &quot;In this demo copy this button is off - on your PC it clean-starts LM Studio.&quot;},
+    &quot;/api/restart-status&quot;: {&quot;running&quot;: false, &quot;done&quot;: true, &quot;message&quot;: &quot;&quot;},
+    &quot;/api/fallback&quot;: {&quot;ok&quot;: true, &quot;message&quot;: &quot;Demo copy - on your PC this switches back to the previous version.&quot;},
+    &quot;/api/models/download&quot;: {&quot;error&quot;: &quot;Downloads happen in the real app on your PC.&quot;},
+    &quot;/api/models/delete&quot;: {&quot;error&quot;: &quot;Deleting happens in the real app on your PC.&quot;}
+  };
+  var JOB = {&quot;status&quot;: &quot;done&quot;, &quot;stage&quot;: &quot;Done&quot;, &quot;final&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;draft&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;review&quot;: &quot;VERDICT: PASS&quot;, &quot;check_note&quot;: &quot;&quot;, &quot;revised&quot;: false, &quot;sources&quot;: [], &quot;static_check&quot;: &quot;1 bash block(s) found, but shellcheck is not installed on this PC yet \u2014 static check skipped, nothing was run.&quot;, &quot;finished&quot;: 1798091064.1556942};
+  var realFetch = window.fetch;
+  window.fetch = function(url, opts){
+    var u = String(url);
+    if (u.indexOf(&quot;/api/job/&quot;) === 0) return Promise.resolve(new Response(JSON.stringify(JOB), {headers: {&quot;Content-Type&quot;: &quot;application/json&quot;}}));
+    if (R.hasOwnProperty(u)) return Promise.resolve(new Response(JSON.stringify(R[u]), {headers: {&quot;Content-Type&quot;: &quot;application/json&quot;}}));
+    return realFetch(url, opts);
+  };
+})();
+&lt;/script&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Local LLM v2.9&lt;/title&gt;
+&lt;style&gt;
+ body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
+ .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
+ label{display:block;margin:8px 0 4px;color:#bbb;font-size:14px}
+ select,textarea{width:100%;background:#0d0d0d;color:#eee;border:1px solid #444;border-radius:8px;padding:9px;box-sizing:border-box}
+ textarea{min-height:130px}
+ button{background:#2f6fed;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;font-size:15px}
+ button:disabled{opacity:.5}
+ .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+ .banner{padding:10px 14px;border-radius:8px;font-weight:600}
+ .offline{background:#14351f}.search{background:#4a3205}
+ .stopped{background:#5a1616;color:#ffd7d7}
+ pre{white-space:pre-wrap;word-wrap:break-word;background:#0d0d0d;border:1px solid #333;border-radius:8px;padding:12px}
+ .muted{color:#999;font-size:14px}
+ .hok{color:#8fce93}.hbad{color:#ef9a9a}.hwarn{color:#ffcc80}
+ #healthOut{margin-top:8px;font-size:14px}
+ #healthOut div{margin:3px 0}
+ #adviceOut{font-size:14px}
+ #adviceOut div{margin:3px 0}
+ #helperLog div{margin:6px 0}
+ #helperLog strong{color:#9ec1ff}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;h2&gt;Local LLM v2.9&lt;/h2&gt;
+&lt;p&gt;&lt;button id=&quot;exitBtn&quot; type=&quot;button&quot; style=&quot;font-size:1.05em;padding:10px 18px&quot;&gt;&lt;strong&gt;Close everything — stop the app and LM Studio&lt;/strong&gt;&lt;/button&gt;&lt;/p&gt;
+&lt;p class=&quot;muted&quot;&gt;Always here at the top. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.&lt;/p&gt;
+&lt;div class=&quot;card&quot;&gt;
+ &lt;div class=&quot;row&quot;&gt;&lt;strong&gt;Models&lt;/strong&gt;&lt;span class=&quot;muted&quot; id=&quot;modelStatus&quot;&gt;loading from LM Studio…&lt;/span&gt;&lt;/div&gt;
+ &lt;label&gt;Coding generator (Qwen3.8-27B)&lt;/label&gt;&lt;select id=&quot;m_coding&quot;&gt;&lt;/select&gt;
+ &lt;label&gt;Unlocked generator (abliterated Qwen3-32B)&lt;/label&gt;&lt;select id=&quot;m_unlocked&quot;&gt;&lt;/select&gt;
+ &lt;label&gt;Checker (MiniCPM)&lt;/label&gt;&lt;select id=&quot;m_checker&quot;&gt;&lt;/select&gt;
+ &lt;p&gt;&lt;button id=&quot;saveCfg&quot;&gt;Save model choices&lt;/button&gt;&lt;/p&gt;
+ &lt;p class=&quot;muted&quot;&gt;Only these model IDs are saved (config.json). Prompts and answers are never saved.&lt;/p&gt;
+ &lt;p&gt;&lt;button id=&quot;cleanStart&quot;&gt;Clean-start LM Studio&lt;/button&gt; &lt;span class=&quot;muted&quot; id=&quot;restartStatus&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+ &lt;p class=&quot;muted&quot;&gt;Fully restarts LM Studio and its server — use it if generation ever slows to a crawl. It closes any LM Studio chat you have open.&lt;/p&gt;
+ &lt;p&gt;&lt;button id=&quot;healthBtn&quot;&gt;Check my setup&lt;/button&gt;&lt;/p&gt;
+ &lt;p&gt;&lt;button id=&quot;setupBtn&quot;&gt;Set it all up for me&lt;/button&gt; &lt;span class=&quot;muted&quot; id=&quot;setupStatus&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+ &lt;p class=&quot;muted&quot;&gt;Reads your PC, then downloads exactly the right models for it — each one checked as it lands. You only install Python and LM Studio first (SETUP.md Parts 1–2). The settings in Part 3 stay yours, with the helper below to walk you through them.&lt;/p&gt;
+ &lt;pre id=&quot;setupLog&quot; style=&quot;white-space:pre-wrap&quot;&gt;&lt;/pre&gt;
+ &lt;div id=&quot;healthOut&quot;&gt;&lt;/div&gt;
+ &lt;div id=&quot;adviceOut&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;
+ &lt;div class=&quot;row&quot;&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;set&quot; value=&quot;coding&quot; checked&gt; Coding set&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;set&quot; value=&quot;unlocked&quot;&gt; Unlocked set&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;useSearch&quot;&gt; Search (SearXNG on the Pi)&lt;/label&gt;
+  &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;useReasoning&quot;&gt; Reasoning / thinking (generator) — on = best answers, slower; off = faster routine work&lt;/label&gt;
+ &lt;/div&gt;
+ &lt;p class=&quot;muted&quot;&gt;&lt;strong&gt;Coding&lt;/strong&gt; = the fast everyday writer. &lt;strong&gt;Unlocked&lt;/strong&gt; = the slower second writer with fewer refusals, for when the first one won&#x27;t help. Both are checked by the second model before you see the final answer.&lt;/p&gt;
+ &lt;p class=&quot;banner offline&quot; id=&quot;modeBanner&quot;&gt;OFFLINE — nothing leaves this PC.&lt;/p&gt;
+ &lt;label&gt;Your question / task&lt;/label&gt;
+ &lt;textarea id=&quot;prompt&quot; autocomplete=&quot;off&quot; placeholder=&quot;Ask…&quot;&gt;&lt;/textarea&gt;
+ &lt;p&gt;&lt;button id=&quot;run&quot;&gt;Run generator → checker&lt;/button&gt; &lt;button id=&quot;exampleBtn&quot; type=&quot;button&quot;&gt;Fill in an example question&lt;/button&gt; &lt;span class=&quot;muted&quot; id=&quot;stage&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;card&quot; id=&quot;outCard&quot; style=&quot;display:none&quot;&gt;
+ &lt;p class=&quot;banner stopped&quot; id=&quot;stoppedBanner&quot; style=&quot;display:none&quot;&gt;&lt;/p&gt;
+ &lt;h3 id=&quot;finalTitle&quot;&gt;Final answer&lt;/h3&gt;&lt;button id=&quot;copyFinal&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;pre id=&quot;final&quot;&gt;&lt;/pre&gt;
+ &lt;div id=&quot;sources&quot;&gt;&lt;/div&gt;
+ &lt;h3&gt;Checker review&lt;/h3&gt;&lt;button id=&quot;copyReview&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;p class=&quot;muted&quot; id=&quot;checkNote&quot; style=&quot;display:none&quot;&gt;&lt;/p&gt;&lt;pre id=&quot;review&quot;&gt;&lt;/pre&gt;
+ &lt;div id=&quot;staticWrap&quot;&gt;&lt;h3&gt;Static check (nothing was executed)&lt;/h3&gt;&lt;button id=&quot;copyStatic&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;pre id=&quot;static&quot;&gt;&lt;/pre&gt;&lt;/div&gt;
+ &lt;details&gt;&lt;summary&gt;First draft&lt;/summary&gt;&lt;button id=&quot;copyDraft&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;pre id=&quot;draft&quot;&gt;&lt;/pre&gt;&lt;/details&gt;
+&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;
+ &lt;h3 style=&quot;margin-top:0&quot;&gt;Setup helper&lt;/h3&gt;
+ &lt;p class=&quot;muted&quot;&gt;Ask about installing, tuning, or fixing this setup. It runs on your own PC with your own models — nothing is sent anywhere, and it forgets everything when you close the app.&lt;/p&gt;
+ &lt;div id=&quot;helperLog&quot;&gt;&lt;/div&gt;
+ &lt;p&gt;&lt;textarea id=&quot;helperInput&quot; style=&quot;min-height:60px&quot; placeholder=&quot;e.g. Why is generation so slow?&quot;&gt;&lt;/textarea&gt;&lt;/p&gt;
+ &lt;p&gt;&lt;button id=&quot;helperAsk&quot;&gt;Ask&lt;/button&gt; &lt;button id=&quot;helperOptimize&quot; type=&quot;button&quot;&gt;Optimize my setup&lt;/button&gt; &lt;span class=&quot;muted&quot; id=&quot;helperStatus&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+ &lt;p class=&quot;muted&quot;&gt;&quot;Optimize my setup&quot; starts a guided tuning session: the helper walks you through the best settings for your PC, one step at a time, and checks what you see as you go.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;
+ &lt;h3&gt;Your models &amp;amp; housekeeping&lt;/h3&gt;
+ &lt;p class=&quot;muted&quot;&gt;Download a recommended model you are missing, delete one you don&#x27;t want (its size is the space you get back), back up this setup, choose how long LM Studio&#x27;s logs are kept, or go back to the previous version. Everything happens on this PC only.&lt;/p&gt;
+ &lt;div id=&quot;mgrPlan&quot;&gt;&lt;/div&gt;
+ &lt;div id=&quot;mgrDisk&quot; style=&quot;margin-top:8px&quot;&gt;&lt;/div&gt;
+ &lt;p&gt;&lt;button id=&quot;mgrRefresh&quot; type=&quot;button&quot;&gt;Refresh this list&lt;/button&gt; &lt;button id=&quot;backupBtn&quot; type=&quot;button&quot;&gt;Back up my setup now&lt;/button&gt; &lt;button id=&quot;fallbackBtn&quot; type=&quot;button&quot;&gt;Go back to the previous version&lt;/button&gt; &lt;span class=&quot;muted&quot; id=&quot;houseOut&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+ &lt;p class=&quot;muted&quot;&gt;A backup of this setup is saved to your Documents folder &lt;b&gt;automatically every time you start&lt;/b&gt; — the button just saves one right now.&lt;/p&gt;
+ &lt;p&gt;&lt;b&gt;How long should LM Studio&#x27;s logs be kept?&lt;/b&gt;&lt;br&gt;
+ &lt;button class=&quot;logBtn&quot; data-v=&quot;1&quot; type=&quot;button&quot;&gt;Delete after 1 day&lt;/button&gt;
+ &lt;button class=&quot;logBtn&quot; data-v=&quot;7&quot; type=&quot;button&quot;&gt;Delete after 7 days&lt;/button&gt;
+ &lt;button class=&quot;logBtn&quot; data-v=&quot;30&quot; type=&quot;button&quot;&gt;Delete after 30 days&lt;/button&gt;
+ &lt;button class=&quot;logBtn&quot; data-v=&quot;keep&quot; type=&quot;button&quot;&gt;Keep everything&lt;/button&gt;
+ &lt;span class=&quot;muted&quot; id=&quot;logOut&quot;&gt;&lt;/span&gt;&lt;br&gt;
+ &lt;span class=&quot;muted&quot;&gt;Logs can contain the text of questions, so deleting them is also a privacy cleanup. It runs when the app starts. Your LM Studio chats are never touched.&lt;/span&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script&gt;
+const $=id=&gt;document.getElementById(id);
+function banner(){const s=$(&#x27;useSearch&#x27;).checked;const b=$(&#x27;modeBanner&#x27;);
+ b.className=&#x27;banner &#x27;+(s?&#x27;search&#x27;:&#x27;offline&#x27;);
+ b.textContent=s?&#x27;SEARCH — your query terms go to SearXNG on the Pi and out to search engines.&#x27;:&#x27;OFFLINE — nothing leaves this PC.&#x27;;}
+$(&#x27;useSearch&#x27;).addEventListener(&#x27;change&#x27;,banner);banner();
+async function loadModels(){
+ try{const r=await fetch(&#x27;/api/models&#x27;);const d=await r.json();
+  if(d.error)throw new Error(d.error);
+  for(const role of[&#x27;coding&#x27;,&#x27;unlocked&#x27;,&#x27;checker&#x27;]){const sel=$(&#x27;m_&#x27;+role);sel.innerHTML=&#x27;&#x27;;
+   for(const id of d.models){const o=document.createElement(&#x27;option&#x27;);o.value=id;o.textContent=id;sel.appendChild(o);}
+   sel.value=d.selected[role]||d.guessed[role]||&#x27;&#x27;;}
+  $(&#x27;modelStatus&#x27;).textContent=d.models.length+&#x27; model(s) found — picks save automatically; change one only if it is wrong, then Save.&#x27;;
+ }catch(e){$(&#x27;modelStatus&#x27;).textContent=&#x27;LM Studio is not answering yet — open LM Studio, click the Developer icon on its left side, switch the server on, then reload this page. (&#x27;+e.message+&#x27;)&#x27;;}
+}
+loadModels();
+$(&#x27;healthBtn&#x27;).onclick=async()=&gt;{$(&#x27;healthOut&#x27;).innerHTML=&#x27;&lt;div class=&quot;muted&quot;&gt;Checking…&lt;/div&gt;&#x27;;$(&#x27;adviceOut&#x27;).innerHTML=&#x27;&#x27;;
+ try{const r=await fetch(&#x27;/api/health&#x27;);const d=await r.json();
+  const mark={ok:&#x27;✓&#x27;,bad:&#x27;✗&#x27;,warn:&#x27;–&#x27;};
+  $(&#x27;healthOut&#x27;).innerHTML=d.checks.map(c=&gt;&#x27;&lt;div class=&quot;h&#x27;+c.level+&#x27;&quot;&gt;&#x27;+mark[c.level]+&#x27; &lt;strong&gt;&#x27;+c.name+&#x27;&lt;/strong&gt; — &#x27;+c.message+&#x27;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  const a=d.advice;if(a){const sm={ok:&#x27;✓&#x27;,tight:&#x27;!&#x27;,cant:&#x27;✗&#x27;};const sc={ok:&#x27;hok&#x27;,tight:&#x27;hwarn&#x27;,cant:&#x27;hbad&#x27;};
+   let h=&#x27;&lt;div style=&quot;margin-top:10px&quot;&gt;&lt;strong&gt;&#x27;+a.headline+&#x27;&lt;/strong&gt;&lt;/div&gt;&#x27;;
+   h+=a.models.map(m=&gt;&#x27;&lt;div class=&quot;&#x27;+sc[m.status]+&#x27;&quot;&gt;&#x27;+sm[m.status]+&#x27; &lt;strong&gt;&#x27;+m.name+&#x27;&lt;/strong&gt; — &#x27;+m.note+&#x27;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+   if(a.picks.length){h+=&#x27;&lt;div style=&quot;margin-top:6px&quot;&gt;&lt;strong&gt;Best setup for your rig:&lt;/strong&gt;&lt;/div&gt;&#x27;+a.picks.map(p=&gt;&#x27;&lt;div&gt;• &#x27;+p+&#x27;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);}
+   if(a.freshness){h+=&#x27;&lt;div class=&quot;muted&quot; style=&quot;margin-top:4px&quot;&gt;&#x27;+a.freshness+&#x27;&lt;/div&gt;&#x27;;}
+   h+=a.notes.map(n=&gt;&#x27;&lt;div class=&quot;hwarn&quot;&gt;– &#x27;+n+&#x27;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+   $(&#x27;adviceOut&#x27;).innerHTML=h;}
+ }catch(e){$(&#x27;healthOut&#x27;).innerHTML=&#x27;&lt;div class=&quot;hbad&quot;&gt;✗ The check itself failed: &#x27;+e.message+&#x27;&lt;/div&gt;&#x27;;}};
+$(&#x27;exampleBtn&#x27;).onclick=()=&gt;{$(&#x27;prompt&#x27;).value=&quot;Write a bash script that backs up a folder into a zip file with today&#x27;s date in the filename, and prints how big the backup is.&quot;;$(&#x27;prompt&#x27;).focus();};
+$(&#x27;setupBtn&#x27;).onclick=async()=&gt;{
+ if(!confirm(&#x27;Download the models for your tier now? It can be tens of gigabytes — it takes a while on slower internet, finished downloads are kept if you stop, and each one is checked as it lands.&#x27;))return;
+ $(&#x27;setupBtn&#x27;).disabled=true;$(&#x27;setupLog&#x27;).textContent=&#x27;&#x27;;$(&#x27;setupStatus&#x27;).textContent=&#x27;Starting…&#x27;;
+ try{const r=await fetch(&#x27;/api/setup&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+  const d=await r.json();if(d.error)throw new Error(d.error);
+  const poll=setInterval(async()=&gt;{const sr=await fetch(&#x27;/api/setup-status&#x27;);const s=await sr.json();
+   $(&#x27;setupLog&#x27;).textContent=(s.lines||[]).join(&#x27;\n&#x27;);
+   $(&#x27;setupStatus&#x27;).textContent=s.status===&#x27;working&#x27;?&#x27;Working…&#x27;:(s.message||&#x27;&#x27;);
+   if(s.status===&#x27;done&#x27;||s.status===&#x27;error&#x27;){clearInterval(poll);$(&#x27;setupBtn&#x27;).disabled=false;loadModels();}},2000);
+ }catch(e){$(&#x27;setupBtn&#x27;).disabled=false;$(&#x27;setupStatus&#x27;).textContent=&#x27;Error: &#x27;+e.message;}};
+$(&#x27;saveCfg&#x27;).onclick=async()=&gt;{const body={models:{coding:$(&#x27;m_coding&#x27;).value,unlocked:$(&#x27;m_unlocked&#x27;).value,checker:$(&#x27;m_checker&#x27;).value}};
+ const r=await fetch(&#x27;/api/config&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify(body)});
+ $(&#x27;modelStatus&#x27;).textContent=r.ok?&#x27;Saved.&#x27;:&#x27;Save failed.&#x27;;};
+$(&#x27;cleanStart&#x27;).onclick=async()=&gt;{
+ if(!confirm(&#x27;Close LM Studio completely and restart it clean? Any open LM Studio chat will be closed.&#x27;))return;
+ $(&#x27;cleanStart&#x27;).disabled=true;$(&#x27;restartStatus&#x27;).textContent=&#x27;Starting…&#x27;;
+ try{const r=await fetch(&#x27;/api/restart-lmstudio&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+  const d=await r.json();if(d.error)throw new Error(d.error);
+  const poll=setInterval(async()=&gt;{const sr=await fetch(&#x27;/api/restart-status&#x27;);const s=await sr.json();
+   $(&#x27;restartStatus&#x27;).textContent=s.message||&#x27;&#x27;;
+   if(s.status===&#x27;done&#x27;||s.status===&#x27;error&#x27;){clearInterval(poll);$(&#x27;cleanStart&#x27;).disabled=false;
+    if(s.status===&#x27;done&#x27;)loadModels();}},1500);
+ }catch(e){$(&#x27;cleanStart&#x27;).disabled=false;$(&#x27;restartStatus&#x27;).textContent=&#x27;Error: &#x27;+e.message;}
+};
+$(&#x27;exitBtn&#x27;).onclick=async()=&gt;{ if(!confirm(&#x27;Close everything? This stops the app and LM Studio, and nothing will keep running.&#x27;))return; try{ await fetch(&#x27;/api/exit&#x27;,{method:&#x27;POST&#x27;}); }catch(e){} document.body.innerHTML=&#x27;&lt;h2&gt;Everything is closed.&lt;/h2&gt;&lt;p&gt;Nothing is running in the background now. You can close this tab.&lt;/p&gt;&lt;p&gt;To use the app again, double-click run.bat in the app folder.&lt;/p&gt;&#x27;; };
+$(&#x27;run&#x27;).onclick=async()=&gt;{
+ const body={mode_set:document.querySelector(&#x27;input[name=set]:checked&#x27;).value,
+             use_search:$(&#x27;useSearch&#x27;).checked,reasoning:$(&#x27;useReasoning&#x27;).checked,
+             prompt:$(&#x27;prompt&#x27;).value};
+ if(!body.prompt.trim())return;
+ $(&#x27;run&#x27;).disabled=true;$(&#x27;outCard&#x27;).style.display=&#x27;none&#x27;;$(&#x27;stage&#x27;).textContent=&#x27;Starting…&#x27;;
+ try{const r=await fetch(&#x27;/api/run&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify(body)});
+  const d=await r.json();if(d.error)throw new Error(d.error);
+  const poll=setInterval(async()=&gt;{const jr=await fetch(&#x27;/api/job/&#x27;+d.job_id);const j=await jr.json();
+   $(&#x27;stage&#x27;).textContent=j.stage||&#x27;&#x27;;
+   if(j.status===&#x27;done&#x27;||j.status===&#x27;error&#x27;||j.status===&#x27;stopped&#x27;){clearInterval(poll);$(&#x27;run&#x27;).disabled=false;
+    if(j.status===&#x27;error&#x27;){$(&#x27;stage&#x27;).textContent=&#x27;Error: &#x27;+j.error;return;}
+    const stopped=j.status===&#x27;stopped&#x27;;
+    $(&#x27;stoppedBanner&#x27;).style.display=stopped?&#x27;block&#x27;:&#x27;none&#x27;;
+    $(&#x27;stoppedBanner&#x27;).textContent=j.stopped_message||&#x27;&#x27;;
+    $(&#x27;finalTitle&#x27;).textContent=stopped?&#x27;Incomplete answer (stopped short)&#x27;:&#x27;Final answer&#x27;;
+    $(&#x27;stage&#x27;).textContent=stopped?&#x27;Stopped short — see the red banner.&#x27;:&#x27;Done&#x27;;
+    $(&#x27;outCard&#x27;).style.display=&#x27;block&#x27;;
+    $(&#x27;final&#x27;).textContent=j.final;
+    $(&#x27;checkNote&#x27;).style.display=j.check_note?&#x27;block&#x27;:&#x27;none&#x27;;$(&#x27;checkNote&#x27;).textContent=j.check_note||&#x27;&#x27;;
+    $(&#x27;review&#x27;).textContent=j.review;$(&#x27;draft&#x27;).textContent=j.draft;
+    $(&#x27;staticWrap&#x27;).style.display=j.static_check?&#x27;block&#x27;:&#x27;none&#x27;;$(&#x27;static&#x27;).textContent=j.static_check||&#x27;&#x27;;
+    $(&#x27;sources&#x27;).innerHTML=j.sources&amp;&amp;j.sources.length?&#x27;&lt;h3&gt;Sources&lt;/h3&gt;&#x27;+j.sources.map((s,i)=&gt;
+      &#x27;&lt;p&gt;[&#x27;+(i+1)+&#x27;] &lt;a href=&quot;&#x27;+s.url+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;&#x27;+s.title+&#x27;&lt;/a&gt;&lt;/p&gt;&#x27;).join(&#x27;&#x27;):&#x27;&#x27;;
+    setupCopy();
+   }},1500);
+ }catch(e){$(&#x27;run&#x27;).disabled=false;$(&#x27;stage&#x27;).textContent=&#x27;Error: &#x27;+e.message;}
+};
+function extractCode(t){
+ if(!t)return &#x27;&#x27;;
+ const parts=t.split(&#x27;```&#x27;);const out=[];
+ for(let i=1;i&lt;parts.length;i+=2){
+  let p=parts[i];const nl=p.indexOf(String.fromCharCode(10));
+  if(nl&gt;=0)p=p.slice(nl+1);
+  p=p.trim();if(p)out.push(p);
+ }
+ return out.join(String.fromCharCode(10)+String.fromCharCode(10));
+}
+function wireCopy(btnId,preId){
+ const btn=$(btnId),pre=$(preId);if(!btn||!pre)return;
+ const code=extractCode(pre.textContent);
+ btn.style.display=code?&#x27;inline-block&#x27;:&#x27;none&#x27;;
+ btn.onclick=async()=&gt;{
+  try{await navigator.clipboard.writeText(code);}
+  catch(e){const ta=document.createElement(&#x27;textarea&#x27;);ta.value=code;document.body.appendChild(ta);ta.select();try{document.execCommand(&#x27;copy&#x27;);}catch(e2){}ta.remove();}
+  const old=btn.textContent;btn.textContent=&#x27;Copied!&#x27;;setTimeout(()=&gt;{btn.textContent=old;},1500);
+ };
+}
+function setupCopy(){wireCopy(&#x27;copyFinal&#x27;,&#x27;final&#x27;);wireCopy(&#x27;copyReview&#x27;,&#x27;review&#x27;);wireCopy(&#x27;copyStatic&#x27;,&#x27;static&#x27;);wireCopy(&#x27;copyDraft&#x27;,&#x27;draft&#x27;);}
+const helperHistory=[];
+function helperAdd(role,text){const d=document.createElement(&#x27;div&#x27;);
+ const b=document.createElement(&#x27;strong&#x27;);b.textContent=role===&#x27;user&#x27;?&#x27;You: &#x27;:&#x27;Helper: &#x27;;
+ const s=document.createElement(&#x27;span&#x27;);s.textContent=text;
+ d.appendChild(b);d.appendChild(s);$(&#x27;helperLog&#x27;).appendChild(d);}
+async function helperSend(msg){
+ helperAdd(&#x27;user&#x27;,msg);
+ $(&#x27;helperAsk&#x27;).disabled=true;$(&#x27;helperOptimize&#x27;).disabled=true;$(&#x27;helperStatus&#x27;).textContent=&#x27;thinking…&#x27;;
+ try{const r=await fetch(&#x27;/api/helper&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},
+   body:JSON.stringify({message:msg,history:helperHistory})});
+  const d=await r.json();if(d.error)throw new Error(d.error);
+  helperAdd(&#x27;helper&#x27;,d.reply);
+  helperHistory.push({role:&#x27;user&#x27;,content:msg},{role:&#x27;assistant&#x27;,content:d.reply});
+ }catch(e){helperAdd(&#x27;helper&#x27;,&#x27;Sorry — &#x27;+e.message);}
+ $(&#x27;helperAsk&#x27;).disabled=false;$(&#x27;helperOptimize&#x27;).disabled=false;$(&#x27;helperStatus&#x27;).textContent=&#x27;&#x27;;}
+$(&#x27;helperAsk&#x27;).onclick=async()=&gt;{
+ const msg=$(&#x27;helperInput&#x27;).value.trim();if(!msg)return;
+ $(&#x27;helperInput&#x27;).value=&#x27;&#x27;;await helperSend(msg);};
+$(&#x27;helperOptimize&#x27;).onclick=async()=&gt;{
+ await helperSend(&#x27;Optimize my setup — walk me through the best settings for my PC, one step at a time.&#x27;);};
+
+async function loadMgr(){
+ try{
+  const r=await fetch(&#x27;/api/local-models&#x27;);const d=await r.json();
+  if(d.error){$(&#x27;mgrPlan&#x27;).textContent=&#x27;Could not read your models: &#x27;+d.error;return;}
+  let h=&#x27;&lt;strong&gt;Recommended for your tier (&#x27;+d.tier+&#x27;):&lt;/strong&gt;&#x27;;
+  if(!d.plan.length)h+=&#x27;&lt;div class=&quot;muted&quot;&gt;No pinned downloads for this tier — SETUP.md covers these by hand.&lt;/div&gt;&#x27;;
+  d.plan.forEach(e=&gt;{h+=&#x27;&lt;div&gt;&#x27;+(e.have?&#x27;✓ &#x27;:&#x27;– &#x27;)+e.label+(e.have?&#x27;&#x27;:&#x27; &lt;button type=&quot;button&quot; data-dl=&quot;&#x27;+e.expect+&#x27;&quot;&gt;Download&lt;/button&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;;});
+  $(&#x27;mgrPlan&#x27;).innerHTML=h;
+  let g=&#x27;&lt;strong&gt;On your disk:&lt;/strong&gt;&#x27;;
+  if(!d.disk.length)g+=&#x27;&lt;div class=&quot;muted&quot;&gt;No model files found yet.&lt;/div&gt;&#x27;;
+  d.disk.forEach(m=&gt;{g+=&#x27;&lt;div&gt;&#x27;+m.name+&#x27; — &#x27;+m.gb+&#x27; GB &lt;button type=&quot;button&quot; data-del=&quot;&#x27;+m.path+&#x27;&quot;&gt;Delete&lt;/button&gt;&lt;/div&gt;&#x27;;});
+  $(&#x27;mgrDisk&#x27;).innerHTML=g;
+  const cur=(d.log_keep_days===null||d.log_keep_days===undefined)?&#x27;keep&#x27;:String(d.log_keep_days);
+  document.querySelectorAll(&#x27;.logBtn&#x27;).forEach(b=&gt;{b.style.fontWeight=(b.dataset.v===cur)?&#x27;bold&#x27;:&#x27;normal&#x27;;b.style.outline=(b.dataset.v===cur)?&#x27;2px solid #7dd87d&#x27;:&#x27;none&#x27;;});
+  document.querySelectorAll(&#x27;[data-dl]&#x27;).forEach(b=&gt;{b.onclick=()=&gt;mgrDownload(b.getAttribute(&#x27;data-dl&#x27;));});
+  document.querySelectorAll(&#x27;[data-del]&#x27;).forEach(b=&gt;{b.onclick=()=&gt;mgrDelete(b.getAttribute(&#x27;data-del&#x27;));});
+ }catch(e){$(&#x27;mgrPlan&#x27;).textContent=&#x27;Could not read your models: &#x27;+e.message;}
+}
+async function mgrDownload(expect){
+ const r=await fetch(&#x27;/api/models/download&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify({expect})});
+ const d=await r.json();if(d.error){alert(d.error);return;}
+ $(&#x27;setupLog&#x27;).scrollIntoView();
+ const t=setInterval(async()=&gt;{try{const s=await (await fetch(&#x27;/api/setup-status&#x27;)).json();
+  $(&#x27;setupLog&#x27;).textContent=(s.lines||[]).join(String.fromCharCode(10));
+  if(s.status===&#x27;done&#x27;||s.status===&#x27;error&#x27;){clearInterval(t);loadMgr();loadModels();}}catch(e){clearInterval(t);}},1500);
+}
+async function mgrDelete(path){
+ if(!confirm(&#x27;Delete this model file for good? You can download it again later, but it is a big file.&#x27;))return;
+ const r=await fetch(&#x27;/api/models/delete&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify({file:path})});
+ const d=await r.json();alert(d.message||d.error||&#x27;Done&#x27;);loadMgr();loadModels();
+}
+$(&#x27;mgrRefresh&#x27;).onclick=loadMgr;
+$(&#x27;backupBtn&#x27;).onclick=async()=&gt;{$(&#x27;houseOut&#x27;).textContent=&#x27;Working…&#x27;;
+ const r=await fetch(&#x27;/api/backup&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+ const d=await r.json();$(&#x27;houseOut&#x27;).textContent=d.path?(&#x27;Backup saved to &#x27;+d.path):(&#x27;Failed: &#x27;+(d.error||&#x27;unknown&#x27;));};
+$(&#x27;fallbackBtn&#x27;).onclick=async()=&gt;{
+ if(!confirm(&#x27;Go back to the previous version? Your models and settings are kept.&#x27;))return;
+ const r=await fetch(&#x27;/api/fallback&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+ const d=await r.json();alert(d.message||d.error||&#x27;Done&#x27;);};
+document.querySelectorAll(&#x27;.logBtn&#x27;).forEach(b=&gt;{b.onclick=async()=&gt;{const v=b.dataset.v;
+ await fetch(&#x27;/api/config&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify({log_keep_days:v===&#x27;keep&#x27;?null:parseInt(v,10)})});
+ $(&#x27;logOut&#x27;).textContent=&#x27;Saved — &#x27;+(v===&#x27;keep&#x27;?&#x27;logs are kept, never deleted.&#x27;:&#x27;logs older than &#x27;+v+&#x27; day(s) are deleted when the app starts.&#x27;);
+ refreshMgr();};});
+loadMgr();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+
 <h2>Step 1 — Download the zip and unzip it</h2>
 <p>The friend gets one file, <strong>local-llm-v2.9-friends.zip</strong>. Unzipped, it is one folder with everything inside:</p>
 <pre>local-llm-v2.9/
