@@ -1,0 +1,18 @@
+{
+  "version": "2.8",
+  "notes": "Automatic updates, model manager, backups, log keeping, fallback help.",
+  "files": {
+    "IF SOMETHING IS BROKEN.txt": "35ac1bfefd1e4c5d51cfde76336f5ec6284b1fad3458cc5366041b705c89392d",
+    "README-v2.8.md": "367ae4356debfa2ae9d69ca8057b61784ae8e0fad4afe82e85081342a3c1242e",
+    "SETUP.md": "a569a8649bcd0af7ef38335ea6c5d09c4fffb51bd319364b5038255138f98a57",
+    "START HERE.txt": "f44c97f271ae74d728be76e37ceeec9e6666096ce6775a442cda38d49083eac5",
+    "app.py": "7a1fb07c7ff62035d705e33d383743301a3ef806db3ac4f7494c6c7929fd6c07",
+    "close-app-tab.ps1": "b7892bb6916be69168074e44c08f64b53bd49a4effe9d2b813c04ea66466404b",
+    "config.json": "d9c41394e5834b84c3c8deccbb550ef9698aa8950e627a166b537ef922fdb1fd",
+    "run.bat": "36f3f9ddd0746091952189967fe6afcc30d9c6423cc960c55a89adb3334552f8",
+    "test_app.py": "31559137529a42d5c7c55334c65b8777f6d67560fe8e576c23d0a37191b6cf9f",
+    "test_updater.py": "5002a5ba86a22892e174e357617c80f7cb0bde305b141dc30007ca1497a048dd",
+    "updater.py": "4706d81b983e9ab76c6ddc71893a4dc6f498613fe61527d64c01fcb616d47e8a",
+    "version.txt": "c020bad937ece011339d7447ee0ac9fa11686eea100845466c64863f161899f1"
+  }
+}
