@@ -309,6 +309,33 @@ server** window on your taskbar; the X button stops it.
   genuinely hard problems, much slower. Off is right for
   everyday use.
 
+## Your files — letting it read your documents
+
+The **Your files** card lets the app answer from your own
+text files (notes, guides, scripts — .txt, .md, .py, .sh,
+.json, .csv, .log and similar; at most 512 KB each, 200
+files). It only ever **reads** them.
+
+1. Paste a folder path and click **Add folder** — or drag
+   text files onto the drop area (dropped files are copied
+   into the app folder; folders are read where they live).
+2. Click **Build / refresh my file index**. The app reads
+   each file in passages and stores a searchable index in
+   the app folder (rag-index.json). Refreshing only re-reads
+   what changed. This needs one extra model in LM Studio:
+   the embedding model (text-embedding-nomic-embed-text-v1.5).
+   If you do not have it yet, open LM Studio's Discover tab,
+   search "nomic embed text", and download it — it is small,
+   and the app will tell you if it is missing.
+3. Pick the Mode **Offline + my files** (or **My files +
+   search**) and ask. The writer answers from the passages
+   it found and names the file; if your files and general
+   knowledge disagree, it says so. If nothing matches, the
+   run tells you and answers from the models alone.
+
+Nothing about your files leaves the PC in the files modes —
+the reading and the searching all happen locally.
+
 ## If something goes wrong
 
 First move, whatever the problem: open the app page and click
@@ -386,7 +413,20 @@ file.
   or keep everything). LM Studio keeps server logs that can contain
   the text of questions. Choose how long they are kept (or "keep
   everything"); the cleanup runs at startup. Your LM Studio
-  *chats* are never touched — only the log files.
+  *chats* are never touched — only the log files. On top of
+  that, the **New topic** button (next to Run) wipes ALL of
+  those log files right away whenever you press it, and Close
+  everything wipes them again when you finish — so a topic
+  you are done with leaves nothing behind.
+- **Save this answer** — beside the final answer. Nothing is
+  saved by the app unless you click it; a click saves just
+  that one answer into Documents, in a folder called
+  LocalLLM-Answers.
+- **Test my speed** — next to Check my setup. It runs one
+  short timed generation and tells you the speed in tokens
+  per second, and whether that is normal for the model you
+  picked (the big 32B model is slow on purpose — about 6-7
+  tokens per second is healthy for it).
 
 ## If something goes wrong — it fixes itself
 
@@ -500,7 +540,9 @@ text file.
 **What does it remember?** Nothing. Your questions and the
 answers live only in the app's memory while it runs; close the
 window and they are gone. The app has no history feature on
-purpose. (Note: LM Studio itself keeps its own chat logs inside
+purpose. Press **New topic** when you start something new:
+it clears the page and the helper chat back to blank and
+wipes LM Studio's server logs on the spot. (Note: LM Studio itself keeps its own chat logs inside
 its own app data — that's LM Studio's behaviour, separate from
 this app, and only covers chats you type into LM Studio's own
 window, not this app.)

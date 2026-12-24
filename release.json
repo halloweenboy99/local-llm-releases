@@ -1,17 +1,17 @@
 {
-  "version": "1.3",
-  "notes": "The helper asks once, then sets everything up and optimizes it; helper chat box follows you.",
+  "version": "1.6",
+  "notes": "Save this answer, Test my speed, and Your files: the app can read your own files and answer from them.",
   "files": {
-    "README-v1.3.md": "598882bdfbb46170f106aa80e62ae86b315cdf477d784cf2b82ec54d741d553e",
-    "SETUP.md": "c000be79a9d8a8e3a0745a41679dd5e0e29d89260568ce32868edf1453d43ade",
+    "README-v1.6.md": "bf9a4070ff297dd3cba3755736ea858835baa075abb1a7b5f39dc9793b4a1a8c",
+    "SETUP.md": "4b3ebc6b7000675d96d559bb0f0de4321d300502695d5b6c994cb80751b3d09a",
     "START HERE.txt": "38fd0f4da5320124547866126bf6867eabc9793e1bca25b563eef85cb5f50388",
-    "app.py": "32f7949ec01ab7dc02044f75939d3b07870ffddd3f644e7e89ea6d2e646b83e4",
+    "app.py": "9a8853b3c9d10eff24af1b816d58319d5a7b65f805fc04e222526b7c3392c5e3",
     "close-app-tab.ps1": "b7892bb6916be69168074e44c08f64b53bd49a4effe9d2b813c04ea66466404b",
     "config.json": "d9c41394e5834b84c3c8deccbb550ef9698aa8950e627a166b537ef922fdb1fd",
     "run.bat": "f6ab393428c3a1e5dd0727f079ae5ca121178a656e1891a4d25080362abb6cbd",
-    "test_app.py": "b9342248111cb0dec23e9bee333fc7de7cae0354b56577b10c986b326d95cb71",
+    "test_app.py": "daac9c30174a42d3e9ecd5b350b22ae28c1a42db3338c28ddc0262058cba2aa9",
     "test_updater.py": "7a4acd7b3f494673b1c7d90ea28e1a738cc6990148a58f3b9658c83394e85abb",
     "updater.py": "63a6b72315422bff8be0be3e9c47555b50a844c5875bac70fcdd8fdc18552046",
-    "version.txt": "b6403da9b22abe355ad17208a336e658322c5d1d7ff646ca7b9229237ba4aef4"
+    "version.txt": "e5cd57eee9635f3612a2a913746f7f794cdb573cc3e16f6b7d8e613f92beac83"
   }
 }

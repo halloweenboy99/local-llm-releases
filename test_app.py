@@ -577,6 +577,96 @@ for _marker in ('helperPerm', 'showPermPrompt', "You said yes",
     assert _marker in app.PAGE, _marker
 assert "carry straight on into optimizing" in app._helper_system_prompt(cfg)
 assert "and then optimize it" in app.PAGE
-print("v1.3 app tests OK")
+# v1.4: New topic button + server-log wipe
+assert 'id="newTopicBtn"' in app.PAGE
+assert "New topic" in app.PAGE
+assert "/api/wipe-logs" in pathlib.Path(app.__file__).read_text(encoding="utf-8")
+import os as _os
+_td = tempfile.mkdtemp()
+_old_home = _os.environ.get("HOME")
+_os.environ["HOME"] = _td
+try:
+    _logs = pathlib.Path(_td) / ".lmstudio" / "server-logs"
+    _logs.mkdir(parents=True)
+    (_logs / "a.log").write_text("question text")
+    (_logs / "b.log").write_text("more")
+    _chats = pathlib.Path(_td) / ".lmstudio" / "conversations"
+    _chats.mkdir(parents=True)
+    (_chats / "keep.txt").write_text("a chat - never touched")
+    assert app.wipe_server_logs() == 2
+    assert not (_logs / "a.log").exists() and not (_logs / "b.log").exists()
+    assert (_chats / "keep.txt").exists()
+finally:
+    if _old_home is None:
+        del _os.environ["HOME"]
+    else:
+        _os.environ["HOME"] = _old_home
+# v1.5: Save this answer + Test my speed
+assert 'id="saveAnswerBtn"' in app.PAGE
+assert 'id="speedBtn"' in app.PAGE
+assert "/api/save-answer" in pathlib.Path(app.__file__).read_text(encoding="utf-8")
+assert "/api/speedtest" in pathlib.Path(app.__file__).read_text(encoding="utf-8")
+_td2 = tempfile.mkdtemp()
+_old_home2 = _os.environ.get("HOME")
+_os.environ["HOME"] = _td2
+try:
+    _p = app.save_answer("What is 2+2?", "4.")
+    _saved = pathlib.Path(_p)
+    assert _saved.exists() and "LocalLLM-Answers" in _p
+    _txt = _saved.read_text(encoding="utf-8")
+    assert "What is 2+2?" in _txt and "4." in _txt
+finally:
+    if _old_home2 is None:
+        del _os.environ["HOME"]
+    else:
+        _os.environ["HOME"] = _old_home2
+assert "normal range" in app._speed_verdict("qwen3.8-27b", 50)
+assert "slower" in app._speed_verdict("qwen3.8-27b", 5)
+assert "normal range" in app._speed_verdict("qwen3-32b-abliterated", 6.5)
+assert "normal range" in app._speed_verdict("minicpm5-15b", 180)
+# v1.6: Your files (RAG)
+assert 'id="modeSel"' in app.PAGE
+assert 'id="ragCard"' in app.PAGE
+assert 'id="ragBuildBtn"' in app.PAGE
+assert "/api/rag/drop" in pathlib.Path(app.__file__).read_text(encoding="utf-8")
+assert app._chunk_text("x" * 3000)[0] and len(app._chunk_text("x" * 3000)) == 3
+assert abs(app._cosine([1.0, 0.0], [1.0, 0.0]) - 1.0) < 1e-9
+assert app._cosine([1.0, 0.0], [0.0, 1.0]) == 0.0
+import re as _re
+def _fake_vec(text):
+    words = ["pi", "disk", "temp", "cook", "egg"]
+    toks = _re.findall(r"[a-z]+", text.lower())
+    return [float(toks.count(w)) for w in words] or [0.0] * 5
+_real_embed = app._embed
+app._embed = lambda cfg, text: _fake_vec(text)
+_td3 = tempfile.mkdtemp()
+_notes = pathlib.Path(_td3) / "notes"; _notes.mkdir()
+(_notes / "pi.md").write_text("The Pi health check watches disk space and temp every hour.")
+(_notes / "food.md").write_text("Cook each egg slowly and season at the end.")
+try:
+    _cfg = {"rag_folders": [_td3 + "/notes"],
+            "rag_embedding_model": "fake",
+            "lm_studio_url": "http://127.0.0.1:9/v1"}
+    app.rag_build_index(_cfg)
+    import time as _time
+    for _ in range(50):
+        _time.sleep(0.1)
+        if app.RAG_STATE.get("status") in ("done", "error"):
+            break
+    assert app.RAG_STATE.get("status") == "done", app.RAG_STATE
+    assert app.RAG_STATE.get("chunks") == 2, app.RAG_STATE
+    _hits, _note = app.rag_retrieve(_cfg, "pi disk temp")
+    assert _hits and _hits[0][1]["name"] == "pi.md", (_hits, _note)
+    _hits2, _note2 = app.rag_retrieve(_cfg, "quantum zebra xylophone")
+    assert _hits2 == [] and "No passages" in _note2
+finally:
+    app._embed = _real_embed
+    _idx = pathlib.Path(app.__file__).resolve().parent / "rag-index.json"
+    if _idx.exists():
+        _idx.unlink()
+print("v1.6 app tests OK")
+
+
+
 
 print("ALL TESTS PASSED", CALLS)

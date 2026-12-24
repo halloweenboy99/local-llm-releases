@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local LLM v1.3 for MasterPC — single file, Python standard library only.
+Local LLM v1.6 for MasterPC — single file, Python standard library only.
 
 v2.8 (Dec 23, 2026):
   - Automatic updates: run.bat runs updater.py at every launch. It
@@ -339,6 +339,8 @@ DEFAULT_CONFIG = {
     "recs_url": "",
     "update_url": "",
     "log_keep_days": 7,
+    "rag_folders": [],
+    "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
     "models": {"coding": "", "unlocked": "", "checker": ""},
 }
 # Model loads/swaps on a 16GB card are slow; be patient rather than failing.
@@ -413,6 +415,11 @@ def load_config():
             v = saved["log_keep_days"]
             if v is None or (isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 3650):
                 cfg["log_keep_days"] = v
+        if isinstance(saved.get("rag_folders"), list):
+            cfg["rag_folders"] = [p for p in saved["rag_folders"]
+                                  if isinstance(p, str) and p][:20]
+        if isinstance(saved.get("rag_embedding_model"), str) and saved["rag_embedding_model"]:
+            cfg["rag_embedding_model"] = saved["rag_embedding_model"]
         if isinstance(saved.get("models"), dict):
             for key in cfg["models"]:
                 if isinstance(saved["models"].get(key), str):
@@ -1596,6 +1603,92 @@ def health_checks(cfg):
 
 ALLOW_EXIT = True   # the test suite turns this off; the real app allows it
 
+def save_answer(prompt, text):
+    """Save ONE answer into Documents/LocalLLM-Answers - only when
+    the user clicks Save this answer. Nothing is ever saved without
+    that click (the user's rule: history is not kept unless they
+    say so). Returns the saved path."""
+    import datetime
+    folder = Path.home() / "Documents" / "LocalLLM-Answers"
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")
+    dest = folder / f"answer-{stamp}.txt"
+    body = text.strip()
+    if prompt and prompt.strip():
+        body = "Question:\n" + prompt.strip() + "\n\nAnswer:\n" + body
+    dest.write_text(body + "\n", encoding="utf-8")
+    return str(dest)
+
+
+SPEED_GUIDE = [
+    ("qwen3.8-27b", 25.0, "usually runs about 35-100 tokens per second on a strong graphics card"),
+    ("qwen3-32b", 4.0, "usually runs about 6-7 tokens per second - it is a big, careful model, so slow is normal for it"),
+    ("minicpm", 90.0, "usually runs 150 or more tokens per second"),
+]
+
+
+def _speed_verdict(model, tps):
+    m = (model or "").lower()
+    for key, floor, guide in SPEED_GUIDE:
+        if key in m:
+            if tps >= floor:
+                return f"That is in the normal range for this model ({guide})."
+            return (f"That is slower than this model usually runs ({guide}). "
+                    "A clean start of LM Studio often fixes a slowdown.")
+    if tps >= 12:
+        return "That is a healthy speed for a local model."
+    return ("That is on the slow side for a local model. "
+            "A clean start of LM Studio often fixes a slowdown.")
+
+
+def speed_test(cfg, mode_set):
+    """One short timed generation on the chosen set's writer model.
+    Returns tokens per second plus a plain verdict."""
+    picks = cfg.get("models", {})
+    model = picks.get("unlocked" if mode_set == "unlocked" else "coding") or ""
+    if not model:
+        return {"error": "Pick the models first (top of the page), then Save."}
+    payload = {"model": model,
+               "messages": [{"role": "user", "content":
+                   "Write the numbers from 1 to 60, one per line, and nothing else."}],
+               "temperature": 0.0, "stream": False, "max_tokens": 400}
+    start = time.time()
+    data = http_json(cfg["lm_studio_url"].rstrip("/") + "/chat/completions",
+                     payload=payload, timeout=LM_TIMEOUT)
+    elapsed = max(time.time() - start, 0.01)
+    choice = data["choices"][0]
+    content = (choice["message"].get("content") or "")
+    tokens = (data.get("usage") or {}).get("completion_tokens")
+    if not tokens:
+        tokens = max(len(content) // 4, 1)
+    tps = tokens / elapsed
+    return {"ok": True, "model": model, "tokens": tokens,
+            "seconds": round(elapsed, 1), "tps": round(tps, 1),
+            "verdict": _speed_verdict(model, tps)}
+
+
+def wipe_server_logs():
+    """Delete ALL of LM Studio's server-log files right now and
+    return how many were removed. Those logs can contain the text
+    of questions sent through this app; the user's rule is that
+    research history is not kept unless they say so. LM Studio's
+    own chats are never touched - only the server-log files."""
+    removed = 0
+    try:
+        logs = Path.home() / ".lmstudio" / "server-logs"
+        if logs.is_dir():
+            for f in logs.iterdir():
+                try:
+                    if f.is_file():
+                        f.unlink()
+                        removed += 1
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return removed
+
+
 def _shutdown_everything():
     """Close LM Studio and this app so nothing keeps running."""
     time.sleep(1.0)
@@ -1605,6 +1698,7 @@ def _shutdown_everything():
                            capture_output=True, timeout=20)
         except Exception:
             pass
+    wipe_server_logs()
     os._exit(0)
 
 def schedule_shutdown():
@@ -1753,7 +1847,23 @@ def _helper_system_prompt(cfg):
         "Downloading a newer file of a model deletes the old one "
         "once the new one is in. You, the helper, forget older "
         "exchanges as the chat grows - if the user repeats a "
-        "question, just answer it fresh.",
+        "question, just answer it fresh. The New topic button "
+        "next to Run clears the page and this chat back to blank "
+        "and wipes LM Studio's server logs on the spot, and Close "
+        "everything wipes them again on the way out - the user's "
+        "research history is not kept unless they choose to keep "
+        "logs on the housekeeping card. Save this answer "
+        "(by the final answer) is the one way an answer is kept: "
+        "only when clicked, into Documents/LocalLLM-Answers. "
+        "Test my speed, next to Check my setup, times one short "
+        "run and says whether the speed is normal for the model. "
+        "The Mode picker has four choices: Offline, Offline + my "
+        "files, Search, and My files + search. In the files modes "
+        "the app searches passages from folders the user added "
+        "on the Your files card (read-only, indexed with the "
+        "embedding model) and the writer answers from them, "
+        "naming the file; if nothing in the files matches, the "
+        "run says so and uses the models alone.",
         "",
         "What this PC looks like (measured just now by the app):",
     ]
@@ -1876,7 +1986,158 @@ def set_stage(job_id, stage):
             JOBS[job_id]["stage"] = stage
 
 
-def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
+RAG_EXTS = {".txt", ".md", ".py", ".sh", ".bash", ".json", ".csv", ".log",
+            ".html", ".bat", ".ps1", ".yaml", ".yml", ".ini", ".cfg", ".toml"}
+RAG_MAX_FILE = 512 * 1024
+RAG_MAX_FILES = 200
+RAG_STATE = {"status": "idle", "message": "", "files": 0, "chunks": 0}
+RAG_LOCK = threading.Lock()
+
+
+def _rag_index_path():
+    return Path(__file__).resolve().parent / "rag-index.json"
+
+
+def _rag_drop_dir():
+    return Path(__file__).resolve().parent / "rag-dropped"
+
+
+def _embed(cfg, text):
+    model = (cfg.get("rag_embedding_model")
+             or "text-embedding-nomic-embed-text-v1.5")
+    try:
+        data = http_json(cfg["lm_studio_url"].rstrip("/") + "/embeddings",
+                         payload={"model": model, "input": text},
+                         timeout=LM_TIMEOUT)
+        return data["data"][0]["embedding"]
+    except Exception as exc:
+        raise RuntimeError(
+            f"The embedding model ({model}) did not answer. In LM "
+            "Studio, open the Discover tab, search for 'nomic embed "
+            "text', download it, then build the index again. "
+            f"(Details: {type(exc).__name__}: {exc})") from exc
+
+
+def _cosine(a, b):
+    import math
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    return dot / (na * nb) if na and nb else 0.0
+
+
+def _chunk_text(text, size=1200, overlap=200):
+    chunks = []
+    i = 0
+    while i < len(text):
+        chunks.append(text[i:i + size])
+        if i + size >= len(text):
+            break
+        i += size - overlap
+    return [c for c in (c.strip() for c in chunks) if c]
+
+
+def _rag_files(cfg):
+    """Every readable text file in the allowed folders, plus any
+    files dropped onto the page. Folders are only ever READ."""
+    out = []
+    folders = list(cfg.get("rag_folders") or [])
+    drop = _rag_drop_dir()
+    if drop.is_dir():
+        folders.append(str(drop))
+    for folder in folders:
+        base = Path(folder)
+        if not base.is_dir():
+            continue
+        try:
+            paths = sorted(base.rglob("*"))
+        except Exception:
+            continue
+        for f in paths:
+            if len(out) >= RAG_MAX_FILES:
+                return out
+            try:
+                if (f.is_file() and f.suffix.lower() in RAG_EXTS
+                        and f.stat().st_size <= RAG_MAX_FILE):
+                    out.append(f)
+            except Exception:
+                pass
+    return out
+
+
+def rag_build_index(cfg):
+    """(Re)build the file index in a thread; progress in RAG_STATE.
+    Unchanged passages keep their old vectors, so a refresh only
+    embeds what is new or edited."""
+    def work():
+        with RAG_LOCK:
+            RAG_STATE.update(status="working", message="Reading your files...",
+                             files=0, chunks=0)
+        try:
+            files = _rag_files(cfg)
+            old = {}
+            p = _rag_index_path()
+            if p.exists():
+                try:
+                    old = {c["file"] + "|" + str(c["i"]): c
+                           for c in json.loads(p.read_text(encoding="utf-8")).get("chunks", [])}
+                except Exception:
+                    old = {}
+            chunks = []
+            for f in files:
+                try:
+                    text = f.read_text(encoding="utf-8", errors="replace")
+                except Exception:
+                    continue
+                for i, piece in enumerate(_chunk_text(text)):
+                    key = str(f) + "|" + str(i)
+                    if key in old and old[key].get("text") == piece:
+                        chunks.append(old[key])
+                    else:
+                        chunks.append({"file": str(f), "name": f.name, "i": i,
+                                       "text": piece, "vec": _embed(cfg, piece)})
+                with RAG_LOCK:
+                    RAG_STATE.update(files=len(files), chunks=len(chunks),
+                                     message=f"Indexing... {len(chunks)} passages so far")
+            p.write_text(json.dumps({"chunks": chunks}), encoding="utf-8")
+            with RAG_LOCK:
+                RAG_STATE.update(
+                    status="done", files=len(files), chunks=len(chunks),
+                    message=(f"Done - {len(files)} file(s), {len(chunks)} passage(s) "
+                             "indexed. Your files were only read, never changed."))
+        except Exception as exc:
+            with RAG_LOCK:
+                RAG_STATE.update(status="error",
+                                 message=f"{type(exc).__name__}: {exc}")
+    threading.Thread(target=work, daemon=True).start()
+    return True
+
+
+def rag_retrieve(cfg, question, top=5):
+    """The best-matching passages from the indexed files, as
+    (hits, note). A note explains an empty result honestly."""
+    p = _rag_index_path()
+    if not p.exists():
+        return [], ("No file index yet - build it on the Your files card "
+                    "first, so this run used the models alone.")
+    try:
+        chunks = json.loads(p.read_text(encoding="utf-8")).get("chunks", [])
+    except Exception:
+        chunks = []
+    if not chunks:
+        return [], ("Your file index is empty - add a folder and build the "
+                    "index first, so this run used the models alone.")
+    qv = _embed(cfg, question)
+    scored = sorted(((_cosine(qv, c["vec"]), c) for c in chunks),
+                    key=lambda t: t[0], reverse=True)
+    hits = [(score, c) for score, c in scored[:top] if score > 0.20]
+    if not hits:
+        return [], ("No passages in your files matched this question, so "
+                    "this run used the models alone.")
+    return hits, ""
+
+
+def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False, use_rag=False):
     stage_label = "the generator"
     draft = ""
     review = ""
@@ -1909,6 +2170,28 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
                     f"[{i}] {s['title']} — {s['url']}\n{s['snippet']}"
                     for i, s in enumerate(sources, 1))
 
+        rag_context = ""
+        rag_note = ""
+        if use_rag:
+            set_stage(job_id, "Looking through your files...")
+            try:
+                hits, rag_note = rag_retrieve(cfg, prompt)
+            except Exception:
+                hits = []
+                rag_note = ("Your files could not be searched (is the "
+                            "embedding model loaded in LM Studio?), so this "
+                            "run used the models alone.")
+            if hits:
+                rag_context = (
+                    "\n\nPassages from the user's own files (prefer these over "
+                    "general knowledge; if they disagree with what you know, say "
+                    "so in the answer; cite them as [F1], [F2], ...):\n"
+                    + "\n".join(f"[F{i}] (from {c['name']})\n{c['text']}"
+                                 for i, (_s, c) in enumerate(hits, 1)))
+                for i, (_s, c) in enumerate(hits, 1):
+                    sources.append({"title": f"Your file: {c['name']} [F{i}]",
+                                    "url": "", "snippet": ""})
+
         if mode_set == "coding":
             gen_system = (
                 "You write Linux code for a Raspberry Pi 5 running Raspberry Pi OS Lite "
@@ -1932,7 +2215,7 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
         set_stage(job_id, f"Freeing the graphics card for {gen_model}…")
         ensure_solo(cfg, gen_model)
         set_stage(job_id, f"Generator ({gen_model}) is answering — model swap/load can take a while…")
-        draft = chat(cfg, gen_model, gen_system, prompt + search_context + think_suffix)
+        draft = chat(cfg, gen_model, gen_system, prompt + rag_context + search_context + think_suffix)
         # v2.1: strip Windows carriage returns from model output on arrival,
         # so the displayed/copyable script is Pi-ready (see shellcheck_blocks).
         draft = draft.replace("\r\n", "\n").replace("\r", "\n")
@@ -1946,12 +2229,14 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
             "unsafe steps, and unsupported claims. Reply with exactly one of these first lines: "
             "'VERDICT: PASS' if it is correct and safe as-is, or 'VERDICT: REVISE' followed by a "
             "numbered list of specific problems to fix. Do not rewrite the whole answer.")
-        checker_user = (f"Original request:\n{prompt}{search_context}\n\n"
+        checker_user = (f"Original request:\n{prompt}{rag_context}{search_context}\n\n"
                         f"Draft to review:\n{draft}")
         review, check_note = run_check(job_id, cfg, checker_model,
                                        checker_system, checker_user)
         if search_note:
             check_note = (search_note + " " + check_note).strip()
+        if rag_note:
+            check_note = (rag_note + " " + check_note).strip()
 
         final = draft
         revised = False
@@ -1964,7 +2249,7 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
             ensure_solo(cfg, gen_model)
             set_stage(job_id, "Checker found problems — generator is revising…")
             final = chat(cfg, gen_model, gen_system,
-                         f"Original request:\n{prompt}{search_context}\n\n"
+                         f"Original request:\n{prompt}{rag_context}{search_context}\n\n"
                          f"Your draft:\n{draft}\n\nReviewer problems to fix:\n{review}\n\n"
                          "Produce the corrected final answer only." + think_suffix)
             final = final.replace("\r\n", "\n").replace("\r", "\n")
@@ -2000,7 +2285,7 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local LLM v1.3</title>
+<title>Local LLM v1.6</title>
 <style>
  body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
@@ -2027,7 +2312,7 @@ PAGE = """<!doctype html>
  #helperPanel.open{display:block}
  .exitbar{position:sticky;top:0;z-index:60;background:#111;padding:8px 0;border-bottom:1px solid #333}
 </style></head><body>
-<h2>Local LLM v1.3</h2>
+<h2>Local LLM v1.6</h2>
 <div class="exitbar"><button id="exitBtn" type="button" style="font-size:0.92em;padding:7px 14px;border-radius:999px;background:#a33327"><strong>Close everything — stop the app and LM Studio</strong></button><span id="barStatus" class="muted" style="margin-left:12px;font-size:0.92em"></span></div>
 <p class="muted">This button stays pinned at the top of the page as you scroll, so it is always within reach if you change your mind. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.</p>
 <div class="card">
@@ -2039,29 +2324,37 @@ PAGE = """<!doctype html>
  <p class="muted">Only these model IDs are saved (config.json). Prompts and answers are never saved.</p>
  <p><button id="cleanStart">Clean-start LM Studio</button> <span class="muted" id="restartStatus"></span></p>
  <p class="muted">Fully restarts LM Studio and its server — use it if generation ever slows to a crawl. It closes any LM Studio chat you have open.</p>
- <p><button id="healthBtn">Check my setup</button></p>
+ <p><button id="healthBtn">Check my setup</button> <button id="speedBtn" type="button">Test my speed</button> <span class="muted" id="speedOut"></span></p>
  <p><button id="setupBtn">Set it all up for me</button> <span class="muted" id="setupStatus"></span></p>
  <p class="muted">Reads your PC, then downloads exactly the right models for it — each one checked as it lands. You only install Python and LM Studio first (SETUP.md Parts 1–2). The settings in Part 3 stay yours, with the helper below to walk you through them.</p>
  <pre id="setupLog" style="white-space:pre-wrap"></pre>
  <div id="healthOut"></div>
  <div id="adviceOut"></div>
 </div>
+<div class="card" id="ragCard">
+ <h3>Your files (read-only)</h3>
+ <p class="muted">Let the models read your own text files and answer from them, with the file named as the source. The app only ever reads these folders - it never changes anything in them. Files you drop below are copied into the app folder; folders are read where they live. To use it: add a folder, build the index, then pick "Offline + my files" (or "My files + search") as the Mode.</p>
+ <div id="ragFolders"></div>
+ <p><input id="ragFolderInput" type="text" placeholder="Paste a folder path, e.g. C:/Users/you/Documents/Notes" style="width:70%"> <button id="ragAddBtn" type="button">Add folder</button></p>
+ <p id="ragDrop" class="muted" style="border:2px dashed #444;border-radius:8px;padding:14px;text-align:center">Drag and drop text files here to add them</p>
+ <p><button id="ragBuildBtn" type="button">Build / refresh my file index</button> <span class="muted" id="ragStatus"></span></p>
+</div>
 <div class="card">
  <div class="row">
   <label><input type="radio" name="set" value="coding" checked> Coding set</label>
   <label><input type="radio" name="set" value="unlocked"> Unlocked set</label>
-  <label><input type="checkbox" id="useSearch"> Search (SearXNG on the Pi)</label>
+  <label>Mode <select id="modeSel"><option value="offline" selected>Offline - just the models</option><option value="rag">Offline + my files</option><option value="search">Search (SearXNG on the Pi)</option><option value="ragsearch">My files + search</option></select></label>
   <label><input type="checkbox" id="useReasoning"> Reasoning / thinking (generator) — on = best answers, slower; off = faster routine work</label>
  </div>
  <p class="muted"><strong>Coding</strong> = the fast everyday writer. <strong>Unlocked</strong> = the slower second writer with fewer refusals, for when the first one won't help. Both are checked by the second model before you see the final answer.</p>
  <p class="banner offline" id="modeBanner">OFFLINE — nothing leaves this PC.</p>
  <label>Your question / task</label>
  <textarea id="prompt" autocomplete="off" placeholder="Ask…"></textarea>
- <p><button id="run">Run generator → checker</button> <button id="exampleBtn" type="button">Fill in an example question</button> <span class="muted" id="stage"></span></p>
+ <p><button id="run">Run generator → checker</button> <button id="exampleBtn" type="button">Fill in an example question</button> <button id="newTopicBtn" type="button">New topic</button> <span class="muted" id="stage"></span></p>
 </div>
 <div class="card" id="outCard" style="display:none">
  <p class="banner stopped" id="stoppedBanner" style="display:none"></p>
- <h3 id="finalTitle">Final answer</h3><button id="copyFinal" type="button" style="display:none">Click here to copy the code</button><pre id="final"></pre>
+ <h3 id="finalTitle">Final answer</h3><button id="copyFinal" type="button" style="display:none">Click here to copy the code</button> <button id="saveAnswerBtn" type="button" style="display:none">Save this answer</button> <span class="muted" id="saveOut"></span><pre id="final"></pre>
  <div id="sources"></div>
  <div id="reviewWrap"><h3>Checker review</h3><button id="copyReview" type="button" style="display:none">Click here to copy the code</button><p class="muted" id="checkNote" style="display:none"></p><pre id="review"></pre></div>
  <div id="staticWrap"><h3>Static check (nothing was executed)</h3><button id="copyStatic" type="button" style="display:none">Click here to copy the code</button><pre id="static"></pre></div>
@@ -2096,10 +2389,11 @@ PAGE = """<!doctype html>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-function banner(){const s=$('useSearch').checked;const b=$('modeBanner');
- b.className='banner '+(s?'search':'offline');
- b.textContent=s?'SEARCH — your query terms go to SearXNG on the Pi and out to search engines.':'OFFLINE — nothing leaves this PC.';}
-$('useSearch').addEventListener('change',banner);banner();
+function banner(){const m=$('modeSel').value;const b=$('modeBanner');
+ const search=m==='search'||m==='ragsearch';
+ b.className='banner '+(search?'search':'offline');
+ b.textContent=m==='search'?'SEARCH - your query terms go to SearXNG on the Pi and out to search engines.':m==='ragsearch'?'YOUR FILES + SEARCH - your files stay on this PC; only the search terms go to SearXNG on the Pi.':m==='rag'?'OFFLINE + YOUR FILES - nothing leaves this PC; answers can quote your files.':'OFFLINE - nothing leaves this PC.';}
+$('modeSel').addEventListener('change',banner);banner();
 async function loadModels(){
  try{const r=await fetch('/api/models');const d=await r.json();
   if(d.error)throw new Error(d.error);
@@ -2147,12 +2441,31 @@ $('cleanStart').onclick=async()=>{
     if(s.status==='done')loadModels();}},1500);
  }catch(e){$('cleanStart').disabled=false;$('restartStatus').textContent='Error: '+e.message;}
 };
+$('newTopicBtn').onclick=async()=>{ $('prompt').value='';$('final').textContent='';$('review').textContent='';$('draft').textContent='';$('checkNote').style.display='none';$('copyFinal').style.display='none';$('copyReview').style.display='none';$('copyDraft').style.display='none';$('saveAnswerBtn').style.display='none';$('saveOut').textContent='';$('outCard').style.display='none';$('helperLog').innerHTML='';helperHistory.length=0;helperPending=null; try{ await fetch('/api/wipe-logs',{method:'POST'}); $('stage').textContent='New topic - the page is blank and the LM Studio logs of the old topic are wiped.'; }catch(e){ $('stage').textContent='New topic - the page is blank.'; } };
+$('saveAnswerBtn').onclick=async()=>{ const t=$('final').textContent; if(!t)return; try{ const r=await fetch('/api/save-answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:$('prompt').value,text:t})}); const d=await r.json(); if(d.error)throw new Error(d.error); $('saveOut').textContent='Saved to '+d.path; }catch(e){ $('saveOut').textContent='Save failed: '+e.message; } };
+$('speedBtn').onclick=async()=>{ $('speedOut').textContent='Testing - one short run...'; try{ const set=document.querySelector('input[name=set]:checked').value; const r=await fetch('/api/speedtest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode_set:set})}); const d=await r.json(); if(d.error)throw new Error(d.error); $('speedOut').textContent=d.tps+' tokens per second ('+d.tokens+' tokens in '+d.seconds+'s). '+d.verdict; }catch(e){ $('speedOut').textContent='Speed test failed: '+e.message; } };
+async function loadRag(){ try{ const r=await fetch('/api/rag'); const d=await r.json();
+  $('ragFolders').innerHTML=(d.folders||[]).map(f=>'<p class="muted">'+f+' <button type="button" data-ragremove="'+f.replace(/"/g,'&quot;')+'">Remove</button></p>').join('')||'<p class="muted">No folders added yet.</p>';
+  document.querySelectorAll('[data-ragremove]').forEach(b=>{ b.onclick=async()=>{ await fetch('/api/rag/folders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'remove',path:b.getAttribute('data-ragremove')})}); loadRag(); }; });
+  const st=d.state||{}; if(st.message)$('ragStatus').textContent=st.message;
+ }catch(e){} }
+$('ragAddBtn').onclick=async()=>{ const p=$('ragFolderInput').value.trim(); if(!p)return; await fetch('/api/rag/folders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'add',path:p})}); $('ragFolderInput').value=''; loadRag(); };
+$('ragBuildBtn').onclick=async()=>{ $('ragStatus').textContent='Building...'; await fetch('/api/rag/index',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+ const poll=setInterval(async()=>{ const r=await fetch('/api/rag/index-status'); const st=await r.json(); $('ragStatus').textContent=st.message||''; if(st.status==='done'||st.status==='error')clearInterval(poll); },1000); };
+const ragDropEl=$('ragDrop');
+ragDropEl.addEventListener('dragover',e=>{e.preventDefault();ragDropEl.style.borderColor='#2f6fed';});
+ragDropEl.addEventListener('dragleave',()=>{ragDropEl.style.borderColor='#444';});
+ragDropEl.addEventListener('drop',async e=>{ e.preventDefault(); ragDropEl.style.borderColor='#444';
+ for(const f of e.dataTransfer.files){ if(f.size>512*1024){ $('ragStatus').textContent=f.name+' is too big (512 KB at most).'; continue; }
+  try{ const t=await f.text(); const r=await fetch('/api/rag/drop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name,text:t})}); const d=await r.json(); $('ragStatus').textContent=d.message||d.error||''; }catch(err){ $('ragStatus').textContent='Could not read '+f.name; } }
+ loadRag(); });
+loadRag();
 $('exitBtn').onclick=async()=>{ if(!confirm('Close everything? This stops the app and LM Studio, and nothing will keep running.'))return; try{ await fetch('/api/exit',{method:'POST'}); }catch(e){} document.body.innerHTML='<h2>Everything is closed.</h2><p>Nothing is running in the background now. You can close this tab.</p><p>To use the app again, double-click run.bat in the app folder.</p>'; };
 function syncBar(){const m=$('modeBanner').textContent.trim();const s=$('stage').textContent.trim();$('barStatus').textContent=s?m+' \u00b7 '+s:m;}
 setInterval(syncBar,400);syncBar();
 $('run').onclick=async()=>{
  const body={mode_set:document.querySelector('input[name=set]:checked').value,
-             use_search:$('useSearch').checked,reasoning:$('useReasoning').checked,
+             use_search:$('modeSel').value==='search'||$('modeSel').value==='ragsearch',use_rag:$('modeSel').value==='rag'||$('modeSel').value==='ragsearch',reasoning:$('useReasoning').checked,
              prompt:$('prompt').value};
  if(!body.prompt.trim())return;
  $('run').disabled=true;$('outCard').style.display='none';$('stage').textContent='Starting…';
@@ -2168,7 +2481,7 @@ $('run').onclick=async()=>{
     $('finalTitle').textContent=stopped?'Incomplete answer (stopped short)':'Final answer';
     $('stage').textContent=stopped?'Stopped short — see the red banner.':'Done';
     $('outCard').style.display='block';
-    $('final').textContent=j.final;
+    $('final').textContent=j.final;$('saveAnswerBtn').style.display='';$('saveOut').textContent='';
     if(stopped){ $('reviewWrap').style.display='';$('draftWrap').style.display='';
      $('checkNote').style.display=j.check_note?'block':'none';$('checkNote').textContent=j.check_note||'';
      $('review').textContent=j.review;$('draft').textContent=j.draft; }
@@ -2180,7 +2493,7 @@ $('run').onclick=async()=>{
      $('checkNote').style.display='block';$('checkNote').textContent=(j.check_note?j.check_note+' ':'')+cleanLine; }
     $('staticWrap').style.display=j.static_check?'block':'none';$('static').textContent=j.static_check||'';
     $('sources').innerHTML=j.sources&&j.sources.length?'<h3>Sources</h3>'+j.sources.map((s,i)=>
-      '<p>['+(i+1)+'] <a href="'+s.url+'" target="_blank" rel="noreferrer">'+s.title+'</a></p>').join(''):'';
+      '<p>['+(i+1)+'] '+(s.url?'<a href="'+s.url+'" target="_blank" rel="noreferrer">'+s.title+'</a>':s.title)+'</p>').join(''):'';
     setupCopy();
    }},1500);
  }catch(e){$('run').disabled=false;$('stage').textContent='Error: '+e.message;}
@@ -2383,6 +2696,17 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/api/rag/index-status":
+            self.send_json(dict(RAG_STATE))
+        elif self.path == "/api/rag":
+            dropped = 0
+            dd = _rag_drop_dir()
+            if dd.is_dir():
+                dropped = sum(1 for _ in dd.iterdir())
+            self.send_json({"folders": cfg.get("rag_folders") or [],
+                            "state": dict(RAG_STATE),
+                            "embedding_model": cfg.get("rag_embedding_model") or "",
+                            "dropped": dropped})
         elif self.path == "/api/models":
             try:
                 ids = list_models(cfg)
@@ -2438,6 +2762,60 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"ok": started, "message":
                 "Closing everything — the app and LM Studio are stopping."
                 if started else "Exit is turned off in this copy."})
+        elif self.path == "/api/wipe-logs":
+            removed = wipe_server_logs()
+            self.send_json({"ok": True, "deleted": removed, "message":
+                "LM Studio's server logs are wiped - the last topic "
+                "leaves nothing behind."})
+        elif self.path == "/api/save-answer":
+            text = (body.get("text") or "").strip()
+            if not text:
+                return self.send_json({"error": "there is no answer to save yet"}, 400)
+            try:
+                path = save_answer(body.get("prompt") or "", text[:200000])
+            except Exception as exc:
+                return self.send_json(
+                    {"error": f"{type(exc).__name__}: {exc}"}, 500)
+            self.send_json({"ok": True, "path": path, "message":
+                "Saved - it is in Documents, in the LocalLLM-Answers folder."})
+        elif self.path == "/api/speedtest":
+            try:
+                result = speed_test(cfg, body.get("mode_set") or "coding")
+            except Exception as exc:
+                return self.send_json(
+                    {"error": f"{type(exc).__name__}: {exc}"}, 502)
+            if result.get("error"):
+                return self.send_json(result, 400)
+            self.send_json(result)
+        elif self.path == "/api/rag/folders":
+            action = body.get("action")
+            path = (body.get("path") or "").strip()
+            folders = list(cfg.get("rag_folders") or [])
+            if action == "add" and path:
+                if path not in folders:
+                    folders.append(path)
+            elif action == "remove" and path:
+                folders = [f for f in folders if f != path]
+            else:
+                return self.send_json({"error": "action must be add or remove, with a folder path"}, 400)
+            cfg["rag_folders"] = folders
+            save_config(cfg)
+            self.send_json({"ok": True, "folders": folders})
+        elif self.path == "/api/rag/index":
+            rag_build_index(cfg)
+            self.send_json({"ok": True, "message": "Building your file index..."})
+        elif self.path == "/api/rag/drop":
+            import re as _re
+            name = _re.sub(r"[^A-Za-z0-9._-]", "_", (body.get("name") or "dropped.txt"))[-80:]
+            text = body.get("text") or ""
+            if not text:
+                return self.send_json({"error": "that file had no readable text"}, 400)
+            if len(text.encode("utf-8", "ignore")) > RAG_MAX_FILE:
+                return self.send_json({"error": "that file is too big (512 KB of text at most)"}, 400)
+            dd = _rag_drop_dir()
+            dd.mkdir(exist_ok=True)
+            (dd / name).write_text(text, encoding="utf-8")
+            self.send_json({"ok": True, "message": f"Added {name} - build the index to include it."})
         elif self.path == "/api/restart-lmstudio":
             with JOBS_LOCK:
                 busy = any(j.get("status") == "running" for j in JOBS.values())
@@ -2551,7 +2929,8 @@ class Handler(BaseHTTPRequestHandler):
                 JOBS[job_id] = {"status": "running", "stage": "Starting…"}
             threading.Thread(target=run_pipeline,
                              args=(job_id, cfg, mode_set, bool(body.get("use_search")), prompt),
-                             kwargs={"reasoning": bool(body.get("reasoning", False))},
+                             kwargs={"reasoning": bool(body.get("reasoning", False)),
+                                    "use_rag": bool(body.get("use_rag"))},
                              daemon=True).start()
             self.send_json({"job_id": job_id})
         else:
@@ -2559,6 +2938,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Local LLM v1.3 at http://{HOST}:{PORT}  (or use the Close everything button on the page; nothing is saved but model choices)")
+    print(f"Local LLM v1.6 at http://{HOST}:{PORT}  (or use the Close everything button on the page; nothing is saved but model choices)")
     auto_save_picks(load_config())  # v2.2: self-configure a fresh folder at startup
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
