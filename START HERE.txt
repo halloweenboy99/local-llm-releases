@@ -24,7 +24,9 @@ Brand new to this? Perfect — this was made for you. Three steps:
 Good to know: the app updates itself. When a newer version is
 ready, it arrives by itself the next time you start — you never
 have to re-download this folder. And if anything ever goes
-wrong, open IF SOMETHING IS BROKEN.txt in this folder.
+wrong, it fixes itself at the next start — a damaged copy is
+repaired, and a version that won't start is replaced by the
+previous one automatically.
 
 Two things NOT to do:
 - Don't open app.py. It's the program itself — run.bat runs it

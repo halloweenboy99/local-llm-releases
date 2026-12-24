@@ -14,8 +14,8 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FILES = ["app.py", "updater.py", "test_app.py", "SETUP.md",
-         "START HERE.txt", "IF SOMETHING IS BROKEN.txt", "run.bat",
+FILES = ["app.py", "updater.py", "test_app.py", "test_updater.py",
+         "SETUP.md", "START HERE.txt", "README-v2.9.md", "run.bat",
          "close-app-tab.ps1", "config.json", "version.txt"]
 
 state = {"corrupt": False}
@@ -103,7 +103,7 @@ def main():
     assert (sib / "app.py").read_text() == "fake app.py for v2.9\n"
     carried = json.loads((sib / "config.json").read_text())
     assert carried["models"]["coding"] == "my-model", "config not carried"
-    assert (parent / "local-llm-latest.txt").read_text() == "local-llm-v2.9"
+    assert (parent / "local-llm-latest.txt").read_text().strip() == "local-llm-v2.9"
     assert not old_log.exists() and new_log.exists(), "log cleanup wrong"
     print("update + carry-over + log cleanup OK")
 
@@ -113,7 +113,7 @@ def main():
     assert r.returncode == 0, r.stderr
     assert not (parent / "local-llm-v3.0").exists(), "corrupt release installed!"
     assert not (parent / "local-llm-v3.0.tmp").exists(), "staging left behind"
-    assert (parent / "local-llm-latest.txt").read_text() == "local-llm-v2.9"
+    assert (parent / "local-llm-latest.txt").read_text().strip() == "local-llm-v2.9"
     print("corrupt release rejected OK")
 
     # --- cleanup: broken folder deleted, only newest healthy extra kept
@@ -127,8 +127,12 @@ def main():
     r = run_updater(home, orig)
     assert r.returncode == 0, r.stderr
     assert not (parent / "local-llm-v2.5").exists(), "broken folder kept"
-    assert (parent / "local-llm-v2.7").is_dir(), "fallback folder deleted!"
+    assert not (parent / "local-llm-v2.7").exists(), "older than the restore point kept"
     assert not (parent / "local-llm-v2.6").exists(), "old extra not deleted"
+    # the restore point is the previous version (2.8, the starter folder)
+    assert (parent / "local-llm-restore.txt").read_text().strip() == "local-llm-v2.8"
+    bat = (parent / "RESTORE-PREVIOUS-VERSION.bat").read_text()
+    assert "local-llm-v2.8" in bat and "run.bat" in bat
     assert orig.is_dir() and sib.is_dir(), "home/active folder deleted!"
     print("cleanup OK")
 
@@ -143,6 +147,24 @@ def main():
     assert r.returncode == 0, r.stderr
     assert ancient.exists(), "keep-everything was ignored"
     print("keep-everything OK")
+
+    # --- automatic backup: refreshed at every start, in Documents
+    import zipfile
+    zb = home / "Documents" / "LocalLLM-backup.zip"
+    assert zb.exists(), "automatic backup missing"
+    names = zipfile.ZipFile(zb).namelist()
+    assert "app.py" in names and "config.json" in names, names
+    print("automatic backup + restore helpers OK")
+
+    # --- repair: damage the active copy, same-version release fixes it
+    (sib / "app.py").write_text("damaged!")
+    build_release("2.9")
+    r = run_updater(home, orig)
+    assert r.returncode == 0, r.stderr
+    assert (sib / "app.py").read_text() == "fake app.py for v2.9\n", "repair failed"
+    kept = json.loads((sib / "config.json").read_text())
+    assert kept.get("log_keep_days") is None, "repair lost the user's config"
+    print("self-repair OK")
 
     server.shutdown()
     shutil.rmtree(tmp, ignore_errors=True)

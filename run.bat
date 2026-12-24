@@ -2,8 +2,9 @@
 rem Local LLM launcher. This file is the permanent door: it clean-starts
 rem LM Studio, runs the updater (which may point it at a newer version
 rem folder beside this one), starts the app from the newest good version,
-rem and opens it in your browser. If a newer version ever fails to start,
-rem it falls back to this folder's version by itself.
+rem and opens it in your browser. Everything opens minimized except the
+rem app page itself. If a version ever fails to start, it marks it broken
+rem and starts the restore point (the previous version) by itself.
 if not "%~1"=="min" (start "" /min cmd /c "%~f0" min & exit)
 setlocal EnableDelayedExpansion
 rem Beginner preflight: if Python or LM Studio is missing, SAY SO in plain
@@ -26,7 +27,9 @@ if not exist "%LMS%" (
 )
 taskkill /F /IM "LM Studio.exe" >nul 2>&1
 taskkill /F /IM "llama-server.exe" >nul 2>&1
-timeout /t 3 /nobreak >nul
+rem Wait only until the processes are really gone (usually under a
+rem second) instead of sleeping a fixed 3 seconds.
+powershell -NoProfile -Command "for($i=0;$i -lt 20;$i++){ if(-not (Get-Process 'LM Studio','llama-server' -ErrorAction SilentlyContinue)){break}; Start-Sleep -Milliseconds 250 }" >nul 2>&1
 rem Auto-update: run the active version's updater. It checks for a newer
 rem version, verifies every file, and points local-llm-latest.txt at it.
 set "UPD=%~dp0"
@@ -41,14 +44,22 @@ if exist "%~dp0..\local-llm-latest.txt" (
   set /p LNAME=<"%~dp0..\local-llm-latest.txt"
   if exist "%~dp0..\!LNAME!\app.py" if not exist "%~dp0..\!LNAME!\broken.txt" set "TARGET=%~dp0..\!LNAME!\"
 )
-start "" /max "%LMS%"
-timeout /t 6 /nobreak >nul
+start "" /min "%LMS%"
+rem Wait until LM Studio's window process is up, then a short
+rem settle — polling instead of a fixed 6-second sleep, so the
+rem launch is as fast as the PC allows.
+powershell -NoProfile -Command "for($i=0;$i -lt 40;$i++){ if(Get-Process 'LM Studio' -ErrorAction SilentlyContinue){break}; Start-Sleep -Milliseconds 250 }; Start-Sleep -Milliseconds 1000" >nul 2>&1
 if exist "%USERPROFILE%\.lmstudio\bin\lms.exe" "%USERPROFILE%\.lmstudio\bin\lms.exe" server start >nul 2>&1
 call :launch "%TARGET%"
 if "%POLLOK%"=="1" goto opened
-if /i not "%TARGET%"=="%~dp0" (
+set "FB=%~dp0"
+if exist "%~dp0..\local-llm-restore.txt" (
+  set /p RNAME=<"%~dp0..\local-llm-restore.txt"
+  if exist "%~dp0..\!RNAME!\app.py" set "FB=%~dp0..\!RNAME!\"
+)
+if /i not "%TARGET%"=="!FB!" (
   echo broken>"%TARGET%broken.txt"
-  call :launch "%~dp0"
+  call :launch "!FB!"
 )
 :opened
 if exist "%~dp0close-app-tab.ps1" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0close-app-tab.ps1" >nul 2>&1

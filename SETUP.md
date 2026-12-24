@@ -335,41 +335,52 @@ checks every file against a fingerprint before trusting it, and
 copies your settings and model choices into it. Your run.bat
 always starts the newest good version — and if a new version ever
 fails to start, the launcher marks it broken and falls back to
-the previous one by itself. Old version folders are deleted
-automatically; the original folder, the current version, and one
-fallback are always kept. Nothing about you is sent by the check —
-it is a plain read of a public file.
+the previous one by itself. Exactly one restore point is kept —
+the previous version — and when a new one is made, the older one
+is deleted. The launcher also checks the current version's files
+at every start and repairs a damaged copy by itself. Nothing
+about you is sent by the check — it is a plain read of a public
+file.
 
 **Your models & housekeeping** (a section on the app page):
 - **Download** a recommended model you are missing — the exact
-  pinned file, verified when it lands.
+  pinned file, verified when it lands. You can keep several models
+  and switch between them on the page. If you download a newer
+  file of a model you already have, the old file is deleted once
+  the new one is safely in — updating replaces, it doesn't pile up.
 - **Delete** a model you don't want. Its size is shown — that is
   the space you get back. Deletes only ever happen inside
   LM Studio's models folder, and only to the file you picked.
-- **Back up my setup** — one zip of the app and your settings in
-  your Documents folder (models are not in it — they are huge and
-  the setup button can fetch them again). If your Documents syncs
-  to OneDrive, the backup is copied off your PC by Windows itself.
-  Restore = unzip it anywhere and double-click its run.bat.
+- **Backups are automatic** — a zip of the app and your settings
+  is saved to your Documents folder at every start (models are
+  not in it — they are huge and the setup button can fetch them
+  again). One rolling backup, so it never piles up; a button on
+  the page saves one right now if you want. If your Documents
+  syncs to OneDrive, the backup is copied off your PC by Windows
+  itself. Restore = unzip it anywhere and double-click its run.bat.
 - **Go back to the previous version** — one click if an update
   ever misbehaves. Your models and settings are kept.
-- **Log keeping** — LM Studio keeps server logs that can contain
+- **Log keeping** — four clear buttons (1 day, 7 days, 30 days,
+  or keep everything). LM Studio keeps server logs that can contain
   the text of questions. Choose how long they are kept (or "keep
   everything"); the cleanup runs at startup. Your LM Studio
   *chats* are never touched — only the log files.
 
-## If something is broken — going back
+## If something goes wrong — it fixes itself
 
-Work down the list in **IF SOMETHING IS BROKEN.txt** (it's in
-this folder). In short: close and reopen (the launcher falls
-back by itself if a new version won't start); or use the app
-page's "Go back to the previous version" button; or delete the
-small **local-llm-latest.txt** file in the folder that contains
-the local-llm-v... folders, then run the original folder's
-run.bat; or unzip a backup / a fresh copy. Your models survive
-all of it — they live in LM Studio's own folder, which none of
-this ever deletes from except when *you* delete a model in the
-manager.
+You don't have to fix anything. At every start, the launcher
+checks the app's files and repairs a damaged copy by itself; if
+a version won't start, it is marked broken and the previous
+version (the restore point) starts instead. Two more one-click
+routes, if you ever want them: the app page's **Go back to the
+previous version** button, and the **RESTORE-PREVIOUS-VERSION**
+file that sits *beside* the version folders — double-clicking it
+goes back to the restore point even if the app itself won't
+open. The very last resort is the automatic backup in your
+Documents folder: unzip it anywhere and double-click its
+run.bat. Your models survive all of it — they live in LM
+Studio's own folder, which none of this ever deletes from
+except when *you* delete a model in the manager.
 
 ## For the sceptical — exactly what this does, in full
 
@@ -386,7 +397,7 @@ text file.
   both the `py` launcher and `python`, and popping up a plain
   message if neither works), finds LM Studio (usual install spot,
   all-users spot, then the registry), closes LM Studio completely,
-  reopens it maximized, starts its server, starts the app, closes
+  reopens it minimized, starts its server, starts the app, closes
   any previous app tab in your browser, and opens a fresh one. The
   full restart is deliberate: LM Studio has a quirk where long
   sessions slow down, and a clean start prevents it.
@@ -398,8 +409,6 @@ text file.
 - **version.txt** — this copy's version number, one line.
 - **launcher-home.txt** — a marker that only exists in the folder
   you originally unzipped, so updates never delete your door in.
-- **IF SOMETHING IS BROKEN.txt** — the fallback instructions, in
-  plain words, readable even when the app won't open.
 - **test_updater.py** — the updater's self-tests.
   tab, so repeated launches don't pile up duplicates. It only
   ever touches tabs titled "Local LLM". Plain text too.

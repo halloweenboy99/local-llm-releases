@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local LLM v2.8 for MasterPC — single file, Python standard library only.
+Local LLM v2.9 for MasterPC — single file, Python standard library only.
 
 v2.8 (Dec 23, 2026):
   - Automatic updates: run.bat runs updater.py at every launch. It
@@ -20,7 +20,8 @@ v2.8 (Dec 23, 2026):
     choice for LM Studio's server logs (updater deletes older ones
     at launch; "keep everything" is an option; chats never touched),
     and a "Go back to the previous version" button. Plus a plain
-    IF SOMETHING IS BROKEN.txt in every folder.
+    The launcher repairs a damaged copy by itself and keeps one
+    restore point; there is no fix-it file to read.
 
 v2.7 (Dec 23, 2026):
   - Copy code buttons: every result section that contains a code block
@@ -944,6 +945,8 @@ def run_download_one(cfg, expect):
             return fail(f"The download tool failed to start: {exc}")
         if _download_verified(cfg, entry):
             _setup_line(f"✓ Downloaded and checked: {entry['label']}")
+            for old_name in _replace_older_files(cfg, entry):
+                _setup_line(f"  Removed the older file it replaces: {old_name}")
             auto_save_picks(cfg)
             with SETUP_LOCK:
                 SETUP["status"] = "done"
@@ -953,6 +956,28 @@ def run_download_one(cfg, expect):
                         "changed. Check your internet and try again.")
     except Exception as exc:
         return fail(f"{type(exc).__name__}: {exc}")
+
+
+def _replace_older_files(cfg, entry):
+    """After a model download: delete OTHER files of the same model
+    (same name, different quality file) — updating a model replaces
+    the old one instead of piling up. Returns the removed names.
+    The file that was just downloaded (matching name AND quality)
+    is never touched."""
+    removed = []
+    try:
+        models_dir = Path.home() / ".lmstudio" / "models"
+        want = entry["expect"].replace("-", "_")
+        quant = entry["quant"].replace("-", "_")
+        for gguf in list(models_dir.rglob("*.gguf")):
+            name = gguf.name.lower().replace("-", "_")
+            if want in name and quant not in name:
+                ok, _msg = delete_model_file(cfg, str(gguf))
+                if ok:
+                    removed.append(gguf.name)
+    except Exception:
+        pass
+    return removed
 
 
 def delete_model_file(cfg, path_str):
@@ -989,7 +1014,7 @@ def delete_model_file(cfg, path_str):
 
 
 BACKUP_FILES = ["app.py", "updater.py", "test_app.py", "test_updater.py", "SETUP.md",
-                "START HERE.txt", "IF SOMETHING IS BROKEN.txt",
+                "START HERE.txt",
                 "run.bat", "close-app-tab.ps1", "config.json",
                 "version.txt", "launcher-home.txt"]
 
@@ -1852,7 +1877,7 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local LLM v2.8</title>
+<title>Local LLM v2.9</title>
 <style>
  body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
@@ -1875,7 +1900,7 @@ PAGE = """<!doctype html>
  #helperLog div{margin:6px 0}
  #helperLog strong{color:#9ec1ff}
 </style></head><body>
-<h2>Local LLM v2.8</h2>
+<h2>Local LLM v2.9</h2>
 <div class="card">
  <div class="row"><strong>Models</strong><span class="muted" id="modelStatus">loading from LM Studio…</span></div>
  <label>Coding generator (Qwen3.8-27B)</label><select id="m_coding"></select>
@@ -1926,13 +1951,15 @@ PAGE = """<!doctype html>
  <p class="muted">Download a recommended model you are missing, delete one you don't want (its size is the space you get back), back up this setup, choose how long LM Studio's logs are kept, or go back to the previous version. Everything happens on this PC only.</p>
  <div id="mgrPlan"></div>
  <div id="mgrDisk" style="margin-top:8px"></div>
- <p><button id="mgrRefresh" type="button">Refresh this list</button> <button id="backupBtn" type="button">Back up my setup</button> <button id="fallbackBtn" type="button">Go back to the previous version</button> <span class="muted" id="houseOut"></span></p>
- <p>Keep LM Studio's logs for: <select id="logKeep">
-   <option value="keep">Keep everything (never delete)</option>
-   <option value="1">1 day, then delete</option>
-   <option value="7">7 days, then delete</option>
-   <option value="30">30 days, then delete</option>
- </select> <span class="muted">Logs can contain the text of questions, so deleting them is also a privacy cleanup. It runs when the app starts. Your LM Studio chats are never touched.</span></p>
+ <p><button id=\"mgrRefresh\" type=\"button\">Refresh this list</button> <button id=\"backupBtn\" type=\"button\">Back up my setup now</button> <button id=\"fallbackBtn\" type=\"button\">Go back to the previous version</button> <span class=\"muted\" id=\"houseOut\"></span></p>
+ <p class=\"muted\">A backup of this setup is saved to your Documents folder <b>automatically every time you start</b> — the button just saves one right now.</p>
+ <p><b>How long should LM Studio's logs be kept?</b><br>
+ <button class=\"logBtn\" data-v=\"1\" type=\"button\">Delete after 1 day</button>
+ <button class=\"logBtn\" data-v=\"7\" type=\"button\">Delete after 7 days</button>
+ <button class=\"logBtn\" data-v=\"30\" type=\"button\">Delete after 30 days</button>
+ <button class=\"logBtn\" data-v=\"keep\" type=\"button\">Keep everything</button>
+ <span class=\"muted\" id=\"logOut\"></span><br>
+ <span class=\"muted\">Logs can contain the text of questions, so deleting them is also a privacy cleanup. It runs when the app starts. Your LM Studio chats are never touched.</span></p>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -2069,7 +2096,8 @@ async function loadMgr(){
   if(!d.disk.length)g+='<div class="muted">No model files found yet.</div>';
   d.disk.forEach(m=>{g+='<div>'+m.name+' \u2014 '+m.gb+' GB <button type="button" data-del="'+m.path+'">Delete</button></div>';});
   $('mgrDisk').innerHTML=g;
-  $('logKeep').value=(d.log_keep_days===null||d.log_keep_days===undefined)?'keep':String(d.log_keep_days);
+  const cur=(d.log_keep_days===null||d.log_keep_days===undefined)?'keep':String(d.log_keep_days);
+  document.querySelectorAll('.logBtn').forEach(b=>{b.style.fontWeight=(b.dataset.v===cur)?'bold':'normal';b.style.outline=(b.dataset.v===cur)?'2px solid #7dd87d':'none';});
   document.querySelectorAll('[data-dl]').forEach(b=>{b.onclick=()=>mgrDownload(b.getAttribute('data-dl'));});
   document.querySelectorAll('[data-del]').forEach(b=>{b.onclick=()=>mgrDelete(b.getAttribute('data-del'));});
  }catch(e){$('mgrPlan').textContent='Could not read your models: '+e.message;}
@@ -2095,8 +2123,10 @@ $('fallbackBtn').onclick=async()=>{
  if(!confirm('Go back to the previous version? Your models and settings are kept.'))return;
  const r=await fetch('/api/fallback',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
  const d=await r.json();alert(d.message||d.error||'Done');};
-$('logKeep').onchange=async()=>{const v=$('logKeep').value;
- await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({log_keep_days:v==='keep'?null:parseInt(v,10)})});};
+document.querySelectorAll('.logBtn').forEach(b=>{b.onclick=async()=>{const v=b.dataset.v;
+ await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({log_keep_days:v==='keep'?null:parseInt(v,10)})});
+ $('logOut').textContent='Saved — '+(v==='keep'?'logs are kept, never deleted.':'logs older than '+v+' day(s) are deleted when the app starts.');
+ refreshMgr();};});
 loadMgr();
 </script></body></html>"""
 
@@ -2299,6 +2329,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Local LLM v2.8 at http://{HOST}:{PORT}  (close this window to stop; nothing is saved but model choices)")
+    print(f"Local LLM v2.9 at http://{HOST}:{PORT}  (close this window to stop; nothing is saved but model choices)")
     auto_save_picks(load_config())  # v2.2: self-configure a fresh folder at startup
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

@@ -321,7 +321,7 @@ assert app.find_lmstudio() is None or isinstance(app.find_lmstudio(), str)
 assert "Graphics card" in checks_h, checks_h
 _v = app.gpu_vram_gb()
 assert _v is None or _v > 0, _v
-# whole-setup checks (the author): RAM and disk lines are present too,
+# whole-setup checks: RAM and disk lines are present too,
 # and the RAM probe returns None or a positive number without throwing
 assert "Computer memory (RAM)" in checks_h, checks_h
 assert "Free disk space" in checks_h, checks_h
@@ -444,7 +444,10 @@ import os
 import shutil
 import tempfile
 from pathlib import Path as _P
+_save_cp = app.CONFIG_PATH
+app.CONFIG_PATH = _P(tempfile.mkdtemp(prefix="llmcfg-")) / "config.json"
 _cfg = app.load_config()
+app.CONFIG_PATH = _save_cp
 assert "update_url" in _cfg and _cfg["log_keep_days"] == 7
 assert app.find_plan_entry("qwen3.8-27b") is not None
 assert app.find_plan_entry("no-such-model") is None
@@ -473,6 +476,30 @@ finally:
         os.environ["HOME"] = _old_home
     shutil.rmtree(_tmp, ignore_errors=True)
 assert "Your models" in app.PAGE and "Back up my setup" in app.PAGE
-assert "Go back to the previous version" in app.PAGE and "logKeep" in app.PAGE
+assert "Go back to the previous version" in app.PAGE and "logBtn" in app.PAGE
+
+
+# --- v2.9: log buttons, no broken file, model replace ---
+assert "IF SOMETHING IS BROKEN" not in app.PAGE
+assert "IF SOMETHING IS BROKEN.txt" not in app.BACKUP_FILES
+assert "logBtn" in app.PAGE and "Delete after 1 day" in app.PAGE
+assert "Keep everything" in app.PAGE
+assert "automatically every time you start" in app.PAGE
+_home2 = _P(tempfile.mkdtemp(prefix="llmrep-"))
+_mdir = _home2 / ".lmstudio" / "models" / "someone"
+_mdir.mkdir(parents=True)
+(_mdir / "Qwen3.8-27B-UD-Q2_K_XL.gguf").write_bytes(b"old")
+(_mdir / "Qwen3.8-27B-UD-Q3_K_XL.gguf").write_bytes(b"new")
+(_mdir / "Other-Model-Q4_K_M.gguf").write_bytes(b"other")
+_orig_home2 = app.Path.home
+app.Path.home = classmethod(lambda cls: _home2)
+try:
+    removed = app._replace_older_files({}, {"expect": "qwen3.8-27b", "quant": "ud-q3_k_xl"})
+finally:
+    app.Path.home = _orig_home2
+assert removed == ["Qwen3.8-27B-UD-Q2_K_XL.gguf"], removed
+assert (_mdir / "Qwen3.8-27B-UD-Q3_K_XL.gguf").exists(), "new file deleted!"
+assert (_mdir / "Other-Model-Q4_K_M.gguf").exists(), "unrelated model deleted!"
+print("v2.9 app tests OK")
 
 print("ALL TESTS PASSED", CALLS)
