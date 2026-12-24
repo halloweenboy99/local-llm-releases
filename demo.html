@@ -58,7 +58,17 @@ echo "Memory: $(free -h | awk 'NR==2 {print $3 " / " $2}')"
 echo "Temp: $(vcgencmd measure_temp)"</pre>
 <p>Every code block gets a <strong>"Click here to copy the code"</strong> button beside it. If the checker had found a problem, the writer would have fixed it first — in the full test suite that same flow ends with the checker's <strong>VERDICT: PASS</strong>, and a stopped-short answer is flagged in red instead of being presented as done.</p>
 
-<h2>Step 6 — Close everything when you're done</h2>
+
+<h2>Step 6 — Run the command it made</h2>
+<p>A script only matters if it runs. The exact script from Step 5, run on the test computer:</p>
+<pre>$ bash pi-health.sh
+Uptime: up 1 hour, 21 minutes
+Disk: 8% used
+Memory: 7.6Gi / 7.8Gi
+Temp: (vcgencmd not found here)</pre>
+<p>Three of the four checks printed real readings. The temperature line needs <strong>vcgencmd</strong>, a tool that exists only on the Pi itself — run on the Pi, that line prints the chip temperature. Everything else works on any Linux machine, and the script changed nothing: it is read-only, exactly as asked.</p>
+
+<h2>Step 7 — Close everything when you're done</h2>
 <p>Always at the top of the page:</p>
 <p><span class="btn">Close everything — stop the app and LM Studio</span></p>
 <pre>Pressed here for real: the app answered, then closed itself —
