@@ -1,13 +1,13 @@
 {
   "version": "2.9",
-  "notes": "Self-repairing launcher, one restore point, automatic backups, clear log buttons, model replace, faster starts.",
+  "notes": "Self-repairing launcher, one restore point, automatic backups, clear log buttons, model replace, faster starts, Close everything button.",
   "files": {
-    "app.py": "7d5521fa51ec896ed626f4735be76f890a01ebed525bf613319088ccb52bad5b",
+    "app.py": "1f52b14d24fce4007fb4feac069741479862337b405e6f9e33e0d350d6405ff8",
     "updater.py": "63a6b72315422bff8be0be3e9c47555b50a844c5875bac70fcdd8fdc18552046",
-    "test_app.py": "82eab37a260beccdee2dede4c7b7bda72ff4e6eee8d26b919d2f1a9dfe507b0a",
+    "test_app.py": "8bdbf7fcb3bd23a2b4561babd56b66b9fa65a9f9b78fe129110c3f84f8807c43",
     "test_updater.py": "7a4acd7b3f494673b1c7d90ea28e1a738cc6990148a58f3b9658c83394e85abb",
-    "SETUP.md": "e25045645b7f892f2499e321889b2495f432f87ac978cf264d141722b5eae7f7",
-    "README-v2.9.md": "87514b5bd63d01dacc2b1ac95448b3255a279af6817c788e9f7f8567e07f1d9d",
+    "SETUP.md": "eb8dcf932d3e8985db446fd29d74b5689691b516eb933b73a014b7480bf4f099",
+    "README-v2.9.md": "ba31fa3a5ff75591620ed7aab5020ae4fe2b9ff48becc5493ca1f1292039a5c7",
     "START HERE.txt": "38fd0f4da5320124547866126bf6867eabc9793e1bca25b563eef85cb5f50388",
     "run.bat": "f6ab393428c3a1e5dd0727f079ae5ca121178a656e1891a4d25080362abb6cbd",
     "close-app-tab.ps1": "b7892bb6916be69168074e44c08f64b53bd49a4effe9d2b813c04ea66466404b",

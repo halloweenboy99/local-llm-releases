@@ -6,6 +6,9 @@ Six changes, all from how people actually used v2.8:
   run.bat opens LM Studio, the app and the browser — LM Studio
   now opens minimized too, so the app page is the only thing
   on screen.
+- **A Close everything button**, always at the top of the
+  page, clearly labeled. One click stops the app and
+  LM Studio completely — nothing left running in the background.
 - **Faster starts.** The launcher polls instead of sleeping —
   it waits only until things are actually ready, so opening the
   app takes seconds, not fixed delays.

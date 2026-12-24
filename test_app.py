@@ -502,4 +502,32 @@ assert (_mdir / "Qwen3.8-27B-UD-Q3_K_XL.gguf").exists(), "new file deleted!"
 assert (_mdir / "Other-Model-Q4_K_M.gguf").exists(), "unrelated model deleted!"
 print("v2.9 app tests OK")
 
+
+# v2.9: Close everything button + endpoint, and a real exit proof
+assert 'id="exitBtn"' in app.PAGE and "Close everything" in app.PAGE
+app.ALLOW_EXIT = False
+assert app.schedule_shutdown() is False
+app.ALLOW_EXIT = True
+import subprocess as _sp, tempfile as _tf, shutil as _sh, sys as _sys, socket as _sock
+_d = _tf.mkdtemp()
+_sh.copy(app.__file__, _d + "/app.py")
+_p = _sp.Popen([_sys.executable, "app.py"], cwd=_d)
+try:
+    _up = False
+    for _ in range(60):
+        try:
+            _s = _sock.create_connection(("127.0.0.1", 8765), timeout=1)
+            _s.close(); _up = True; break
+        except OSError:
+            time.sleep(0.25)
+    assert _up, "subprocess app did not start"
+    _req = urllib.request.Request("http://127.0.0.1:8765/api/exit",
+                                  data=b"", method="POST")
+    urllib.request.urlopen(_req, timeout=10).read()
+    assert _p.wait(timeout=10) == 0
+    print("exit subprocess test passed: /api/exit really closed the app")
+finally:
+    if _p.poll() is None:
+        _p.kill()
+
 print("ALL TESTS PASSED", CALLS)

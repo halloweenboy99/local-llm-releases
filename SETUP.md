@@ -360,6 +360,9 @@ file.
   itself. Restore = unzip it anywhere and double-click its run.bat.
 - **Go back to the previous version** — one click if an update
   ever misbehaves. Your models and settings are kept.
+- **Close everything** — the button at the very top of the page
+  stops the app and LM Studio completely, so nothing keeps
+  running in the background when you're done.
 - **Log keeping** — four clear buttons (1 day, 7 days, 30 days,
   or keep everything). LM Studio keeps server logs that can contain
   the text of questions. Choose how long they are kept (or "keep

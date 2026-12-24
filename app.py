@@ -1594,6 +1594,25 @@ def health_checks(cfg):
     return checks
 
 
+ALLOW_EXIT = True   # the test suite turns this off; the real app allows it
+
+def _shutdown_everything():
+    """Close LM Studio and this app so nothing keeps running."""
+    time.sleep(1.0)
+    for image in ("LM Studio.exe", "llama-server.exe"):
+        try:
+            subprocess.run(["taskkill", "/F", "/IM", image],
+                           capture_output=True, timeout=20)
+        except Exception:
+            pass
+    os._exit(0)
+
+def schedule_shutdown():
+    if not ALLOW_EXIT:
+        return False
+    threading.Thread(target=_shutdown_everything, daemon=True).start()
+    return True
+
 def restart_lmstudio():
     """v2.3: the clean start, built into the app (replaces run-clean.bat).
     Fully restarts LM Studio, starts its server, and waits until it
@@ -1901,6 +1920,8 @@ PAGE = """<!doctype html>
  #helperLog strong{color:#9ec1ff}
 </style></head><body>
 <h2>Local LLM v2.9</h2>
+<p><button id="exitBtn" type="button" style="font-size:1.05em;padding:10px 18px"><strong>Close everything — stop the app and LM Studio</strong></button></p>
+<p class="muted">Always here at the top. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.</p>
 <div class="card">
  <div class="row"><strong>Models</strong><span class="muted" id="modelStatus">loading from LM Studio…</span></div>
  <label>Coding generator (Qwen3.8-27B)</label><select id="m_coding"></select>
@@ -2014,6 +2035,7 @@ $('cleanStart').onclick=async()=>{
     if(s.status==='done')loadModels();}},1500);
  }catch(e){$('cleanStart').disabled=false;$('restartStatus').textContent='Error: '+e.message;}
 };
+$('exitBtn').onclick=async()=>{ if(!confirm('Close everything? This stops the app and LM Studio, and nothing will keep running.'))return; try{ await fetch('/api/exit',{method:'POST'}); }catch(e){} document.body.innerHTML='<h2>Everything is closed.</h2><p>Nothing is running in the background now. You can close this tab.</p><p>To use the app again, double-click run.bat in the app folder.</p>'; };
 $('run').onclick=async()=>{
  const body={mode_set:document.querySelector('input[name=set]:checked').value,
              use_search:$('useSearch').checked,reasoning:$('useReasoning').checked,
@@ -2208,6 +2230,11 @@ class Handler(BaseHTTPRequestHandler):
                     cfg["log_keep_days"] = v
             save_config(cfg)
             self.send_json({"ok": True})
+        elif self.path == "/api/exit":
+            started = schedule_shutdown()
+            self.send_json({"ok": started, "message":
+                "Closing everything — the app and LM Studio are stopping."
+                if started else "Exit is turned off in this copy."})
         elif self.path == "/api/restart-lmstudio":
             with JOBS_LOCK:
                 busy = any(j.get("status") == "running" for j in JOBS.values())
@@ -2329,6 +2356,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Local LLM v2.9 at http://{HOST}:{PORT}  (close this window to stop; nothing is saved but model choices)")
+    print(f"Local LLM v2.9 at http://{HOST}:{PORT}  (or use the Close everything button on the page; nothing is saved but model choices)")
     auto_save_picks(load_config())  # v2.2: self-configure a fresh folder at startup
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
