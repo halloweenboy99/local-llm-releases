@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Local LLM v1.0 — from download to working, demonstrated</title>
+<title>Local LLM v1.3 — from download to working, demonstrated</title>
 <style>
 body{font-family:Segoe UI,Arial,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1c1e21;line-height:1.5}
 h1{font-size:24px} h2{font-size:19px;margin-top:34px;border-bottom:2px solid #d0d7de;padding-bottom:4px}
@@ -10,7 +10,7 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
 .copybtn{display:inline-block;margin:10px 0 4px;background:#0969da;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:14px}
 .small{color:#57606a;font-size:13px}
 </style></head><body>
-<h1>Local LLM v1.0 — from download to working</h1>
+<h1>Local LLM v1.3 — from download to working</h1>
 <p>This is the whole process a friend goes through, demonstrated for real on Muse's test computer (Dec 23, 2026): the exact zip a friend receives, unzipped, started, checked, and used to answer a question. The two steps that can only happen on a Windows PC — double-clicking run.bat and downloading the models into LM Studio — are marked; everything else below really ran.</p>
 
 
@@ -20,11 +20,11 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
 &lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;script&gt;
 (function(){
   var R = {
-    &quot;/api/models&quot;: {&quot;models&quot;: [&quot;qwen3.8-27b&quot;, &quot;qwen3-32b-abliterated&quot;, &quot;minicpm5-15b&quot;], &quot;selected&quot;: {&quot;coding&quot;: &quot;qwen3.8-27b&quot;, &quot;unlocked&quot;: &quot;qwen3-32b-abliterated&quot;, &quot;checker&quot;: &quot;minicpm5-15b&quot;}, &quot;guessed&quot;: {&quot;coding&quot;: &quot;qwen3.8-27b&quot;, &quot;unlocked&quot;: &quot;qwen3-32b-abliterated&quot;, &quot;checker&quot;: &quot;minicpm5-15b&quot;}},
+    &quot;/api/models&quot;: {&quot;models&quot;: [&quot;qwen3.8-27b&quot;, &quot;qwen3-32b-abliterated&quot;, &quot;minicpm5-15b-a2.5b-uncensored-abliterated&quot;], &quot;selected&quot;: {&quot;coding&quot;: &quot;qwen3.8-27b&quot;, &quot;unlocked&quot;: &quot;qwen3-32b-abliterated&quot;, &quot;checker&quot;: &quot;minicpm5-15b-a2.5b-uncensored-abliterated&quot;}, &quot;guessed&quot;: {&quot;coding&quot;: &quot;qwen3.8-27b&quot;, &quot;unlocked&quot;: &quot;qwen3-32b-abliterated&quot;, &quot;checker&quot;: &quot;minicpm5-15b-a2.5b-uncensored-abliterated&quot;}},
     &quot;/api/health&quot;: {&quot;checks&quot;: [{&quot;name&quot;: &quot;LM Studio is answering&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;3 model(s) available.&quot;}, {&quot;name&quot;: &quot;Graphics card&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Couldn&#x27;t read it (no NVIDIA tool found). Check Task Manager \u2192 Performance \u2192 GPU, then find your size in SETUP.md&#x27;s tier table.&quot;}, {&quot;name&quot;: &quot;Computer memory (RAM)&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Couldn&#x27;t read it. Check Task Manager \u2192 Performance \u2192 Memory. 32 GB is comfortable; 16 GB is the floor for the standard tier.&quot;}, {&quot;name&quot;: &quot;Free disk space&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;246 GB free \u2014 enough for any tier&#x27;s downloads.&quot;}, {&quot;name&quot;: &quot;Model picks are set&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;All three picks are set.&quot;}, {&quot;name&quot;: &quot;Picked models are downloaded&quot;, &quot;level&quot;: &quot;ok&quot;, &quot;message&quot;: &quot;All three are in LM Studio.&quot;}, {&quot;name&quot;: &quot;ShellCheck (script checker)&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Not installed \u2014 optional; without it scripts skip the safety read-through.&quot;}, {&quot;name&quot;: &quot;Search server&quot;, &quot;level&quot;: &quot;warn&quot;, &quot;message&quot;: &quot;Not reachable \u2014 fine; Search mode will say so and run offline instead.&quot;}], &quot;advice&quot;: {&quot;tier&quot;: &quot;Unknown&quot;, &quot;headline&quot;: &quot;Couldn&#x27;t read your graphics card, so I can&#x27;t place your tier automatically. Open Task Manager \u2192 Performance \u2192 GPU, read \&quot;Dedicated GPU memory\&quot;, and find your row in SETUP.md&#x27;s Step 0 table.&quot;, &quot;models&quot;: [], &quot;picks&quot;: [], &quot;notes&quot;: [], &quot;freshness&quot;: &quot;Model recommendations are the best current picks for each tier as of December 2026 \u2014 not just the package author&#x27;s own models. The keeper of this package refreshes them as better models come out.&quot;}},
     &quot;/api/local-models&quot;: {&quot;tier&quot;: &quot;Unknown&quot;, &quot;plan&quot;: [], &quot;disk&quot;: [], &quot;log_keep_days&quot;: 7},
     &quot;/api/run&quot;: {&quot;job_id&quot;: &quot;demo1&quot;},
-    &quot;/api/helper&quot;: {&quot;answer&quot;: &quot;The Setup helper answers using your own model on your own PC, so it stays quiet in this demo copy. In the real app it walks you through setup and optimizing, one step at a time.&quot;},
+    &quot;/api/helper&quot;: {&quot;reply&quot;: &quot;The Setup helper answers using your own model on your own PC, so it stays quiet in this demo copy. In the real app it can also do tasks for you - after one yes from you, it sets everything up and walks you through your steps.&quot;, &quot;action&quot;: null},
     &quot;/api/exit&quot;: {},
     &quot;/api/config&quot;: {&quot;ok&quot;: true},
     &quot;/api/backup&quot;: {&quot;ok&quot;: true, &quot;path&quot;: &quot;Documents/LocalLLM-backup.zip&quot;, &quot;message&quot;: &quot;Demo copy - on your PC this button saves a backup zip into Documents (it also happens automatically at every start).&quot;},
@@ -36,7 +36,7 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
     &quot;/api/models/download&quot;: {&quot;error&quot;: &quot;Downloads happen in the real app on your PC.&quot;},
     &quot;/api/models/delete&quot;: {&quot;error&quot;: &quot;Deleting happens in the real app on your PC.&quot;}
   };
-  var JOB = {&quot;status&quot;: &quot;done&quot;, &quot;stage&quot;: &quot;Done&quot;, &quot;final&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;draft&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```&quot;, &quot;review&quot;: &quot;VERDICT: PASS&quot;, &quot;check_note&quot;: &quot;&quot;, &quot;revised&quot;: false, &quot;sources&quot;: [], &quot;static_check&quot;: &quot;1 bash block(s) found, but shellcheck is not installed on this PC yet \u2014 static check skipped, nothing was run.&quot;, &quot;finished&quot;: 1798092518.9835124};
+  var JOB = {&quot;status&quot;: &quot;done&quot;, &quot;stage&quot;: &quot;Done&quot;, &quot;final&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```\n\nIt only reads - it changes nothing on the Pi.&quot;, &quot;draft&quot;: &quot;Here is the script:\n\n```bash\n#!/bin/bash\n# Pi health check (read-only)\necho \&quot;Uptime: $(uptime -p)\&quot;\necho \&quot;Disk: $(df -h / | awk &#x27;NR==2 {print $5 \&quot; used\&quot;}&#x27;)\&quot;\necho \&quot;Memory: $(free -h | awk &#x27;NR==2 {print $3 \&quot; / \&quot; $2}&#x27;)\&quot;\necho \&quot;Temp: $(vcgencmd measure_temp)\&quot;\n```\n\nIt only reads - it changes nothing on the Pi.&quot;, &quot;review&quot;: &quot;VERDICT: PASS&quot;, &quot;check_note&quot;: &quot;&quot;, &quot;revised&quot;: false, &quot;sources&quot;: [], &quot;static_check&quot;: &quot;1 bash block(s) found, but shellcheck is not installed on this PC yet \u2014 static check skipped, nothing was run.&quot;, &quot;finished&quot;: 1798094674.1212852};
   var realFetch = window.fetch;
   window.fetch = function(url, opts){
     var u = String(url);
@@ -47,7 +47,7 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
 })();
 &lt;/script&gt;&lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
-&lt;title&gt;Local LLM v1.0&lt;/title&gt;
+&lt;title&gt;Local LLM v1.3&lt;/title&gt;
 &lt;style&gt;
  body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
@@ -69,9 +69,12 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
  #adviceOut div{margin:3px 0}
  #helperLog div{margin:6px 0}
  #helperLog strong{color:#9ec1ff}
+ #helperFab{position:fixed;right:18px;bottom:18px;z-index:70;border-radius:999px;padding:12px 20px;font-size:1em;background:#2b5ea7;color:#fff;border:1px solid #9ec1ff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+ #helperPanel{position:fixed;right:18px;bottom:78px;z-index:70;width:400px;max-width:92vw;max-height:72vh;overflow:auto;background:#1b1b1b;border:1px solid #444;border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.6);display:none}
+ #helperPanel.open{display:block}
  .exitbar{position:sticky;top:0;z-index:60;background:#111;padding:8px 0;border-bottom:1px solid #333}
 &lt;/style&gt;&lt;/head&gt;&lt;body&gt;
-&lt;h2&gt;Local LLM v1.0&lt;/h2&gt;
+&lt;h2&gt;Local LLM v1.3&lt;/h2&gt;
 &lt;div class=&quot;exitbar&quot;&gt;&lt;button id=&quot;exitBtn&quot; type=&quot;button&quot; style=&quot;font-size:0.92em;padding:7px 14px;border-radius:999px;background:#a33327&quot;&gt;&lt;strong&gt;Close everything — stop the app and LM Studio&lt;/strong&gt;&lt;/button&gt;&lt;span id=&quot;barStatus&quot; class=&quot;muted&quot; style=&quot;margin-left:12px;font-size:0.92em&quot;&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;p class=&quot;muted&quot;&gt;This button stays pinned at the top of the page as you scroll, so it is always within reach if you change your mind. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.&lt;/p&gt;
 &lt;div class=&quot;card&quot;&gt;
@@ -107,18 +110,22 @@ code,pre{font-family:Consolas,monospace} pre{background:#f6f8fa;border:1px solid
  &lt;p class=&quot;banner stopped&quot; id=&quot;stoppedBanner&quot; style=&quot;display:none&quot;&gt;&lt;/p&gt;
  &lt;h3 id=&quot;finalTitle&quot;&gt;Final answer&lt;/h3&gt;&lt;button id=&quot;copyFinal&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;pre id=&quot;final&quot;&gt;&lt;/pre&gt;
  &lt;div id=&quot;sources&quot;&gt;&lt;/div&gt;
- &lt;h3&gt;Checker review&lt;/h3&gt;&lt;button id=&quot;copyReview&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;p class=&quot;muted&quot; id=&quot;checkNote&quot; style=&quot;display:none&quot;&gt;&lt;/p&gt;&lt;pre id=&quot;review&quot;&gt;&lt;/pre&gt;
+ &lt;div id=&quot;reviewWrap&quot;&gt;&lt;h3&gt;Checker review&lt;/h3&gt;&lt;button id=&quot;copyReview&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;p class=&quot;muted&quot; id=&quot;checkNote&quot; style=&quot;display:none&quot;&gt;&lt;/p&gt;&lt;pre id=&quot;review&quot;&gt;&lt;/pre&gt;&lt;/div&gt;
  &lt;div id=&quot;staticWrap&quot;&gt;&lt;h3&gt;Static check (nothing was executed)&lt;/h3&gt;&lt;button id=&quot;copyStatic&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;pre id=&quot;static&quot;&gt;&lt;/pre&gt;&lt;/div&gt;
- &lt;details&gt;&lt;summary&gt;First draft&lt;/summary&gt;&lt;button id=&quot;copyDraft&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;pre id=&quot;draft&quot;&gt;&lt;/pre&gt;&lt;/details&gt;
+ &lt;details id=&quot;draftWrap&quot;&gt;&lt;summary&gt;First draft&lt;/summary&gt;&lt;button id=&quot;copyDraft&quot; type=&quot;button&quot; style=&quot;display:none&quot;&gt;Click here to copy the code&lt;/button&gt;&lt;pre id=&quot;draft&quot;&gt;&lt;/pre&gt;&lt;/details&gt;
 &lt;/div&gt;
-&lt;div class=&quot;card&quot;&gt;
- &lt;h3 style=&quot;margin-top:0&quot;&gt;Setup helper&lt;/h3&gt;
+&lt;div id=&quot;helperPanel&quot;&gt;
+ &lt;div style=&quot;display:flex;justify-content:space-between;align-items:center&quot;&gt;
+  &lt;h3 style=&quot;margin:0&quot;&gt;Setup helper&lt;/h3&gt;
+  &lt;button id=&quot;helperMin&quot; type=&quot;button&quot;&gt;Minimize&lt;/button&gt;
+ &lt;/div&gt;
  &lt;p class=&quot;muted&quot;&gt;Ask about installing, tuning, or fixing this setup. It runs on your own PC with your own models — nothing is sent anywhere, and it forgets everything when you close the app.&lt;/p&gt;
  &lt;div id=&quot;helperLog&quot;&gt;&lt;/div&gt;
  &lt;p&gt;&lt;textarea id=&quot;helperInput&quot; style=&quot;min-height:60px&quot; placeholder=&quot;e.g. Why is generation so slow?&quot;&gt;&lt;/textarea&gt;&lt;/p&gt;
  &lt;p&gt;&lt;button id=&quot;helperAsk&quot;&gt;Ask&lt;/button&gt; &lt;button id=&quot;helperOptimize&quot; type=&quot;button&quot;&gt;Optimize my setup&lt;/button&gt; &lt;span class=&quot;muted&quot; id=&quot;helperStatus&quot;&gt;&lt;/span&gt;&lt;/p&gt;
  &lt;p class=&quot;muted&quot;&gt;&quot;Optimize my setup&quot; starts a guided tuning session: the helper walks you through the best settings for your PC, one step at a time, and checks what you see as you go.&lt;/p&gt;
 &lt;/div&gt;
+&lt;button id=&quot;helperFab&quot; type=&quot;button&quot;&gt;Setup helper&lt;/button&gt;
 &lt;div class=&quot;card&quot;&gt;
  &lt;h3&gt;Your models &amp;amp; housekeeping&lt;/h3&gt;
  &lt;p class=&quot;muted&quot;&gt;Download a recommended model you are missing, delete one you don&#x27;t want (its size is the space you get back), back up this setup, choose how long LM Studio&#x27;s logs are kept, or go back to the previous version. Everything happens on this PC only.&lt;/p&gt;
@@ -209,8 +216,15 @@ $(&#x27;run&#x27;).onclick=async()=&gt;{
     $(&#x27;stage&#x27;).textContent=stopped?&#x27;Stopped short — see the red banner.&#x27;:&#x27;Done&#x27;;
     $(&#x27;outCard&#x27;).style.display=&#x27;block&#x27;;
     $(&#x27;final&#x27;).textContent=j.final;
-    $(&#x27;checkNote&#x27;).style.display=j.check_note?&#x27;block&#x27;:&#x27;none&#x27;;$(&#x27;checkNote&#x27;).textContent=j.check_note||&#x27;&#x27;;
-    $(&#x27;review&#x27;).textContent=j.review;$(&#x27;draft&#x27;).textContent=j.draft;
+    if(stopped){ $(&#x27;reviewWrap&#x27;).style.display=&#x27;&#x27;;$(&#x27;draftWrap&#x27;).style.display=&#x27;&#x27;;
+     $(&#x27;checkNote&#x27;).style.display=j.check_note?&#x27;block&#x27;:&#x27;none&#x27;;$(&#x27;checkNote&#x27;).textContent=j.check_note||&#x27;&#x27;;
+     $(&#x27;review&#x27;).textContent=j.review;$(&#x27;draft&#x27;).textContent=j.draft; }
+    else{ $(&#x27;review&#x27;).textContent=&#x27;&#x27;;$(&#x27;draft&#x27;).textContent=&#x27;&#x27;;
+     $(&#x27;reviewWrap&#x27;).style.display=&#x27;none&#x27;;$(&#x27;draftWrap&#x27;).style.display=&#x27;none&#x27;;
+     const vm=/VERDICT:\s*([A-Za-z]+)/.exec(j.review||&#x27;&#x27;);let v=vm?vm[1].toUpperCase():&#x27;&#x27;;
+     if(v===&#x27;REVERSE&#x27;)v=&#x27;REVISE&#x27;;
+     const cleanLine=(v?&#x27;Checker verdict: &#x27;+v+&#x27;. &#x27;:&#x27;&#x27;)+&#x27;The first draft and the checker’s working notes were removed — only the final answer stays.&#x27;;
+     $(&#x27;checkNote&#x27;).style.display=&#x27;block&#x27;;$(&#x27;checkNote&#x27;).textContent=(j.check_note?j.check_note+&#x27; &#x27;:&#x27;&#x27;)+cleanLine; }
     $(&#x27;staticWrap&#x27;).style.display=j.static_check?&#x27;block&#x27;:&#x27;none&#x27;;$(&#x27;static&#x27;).textContent=j.static_check||&#x27;&#x27;;
     $(&#x27;sources&#x27;).innerHTML=j.sources&amp;&amp;j.sources.length?&#x27;&lt;h3&gt;Sources&lt;/h3&gt;&#x27;+j.sources.map((s,i)=&gt;
       &#x27;&lt;p&gt;[&#x27;+(i+1)+&#x27;] &lt;a href=&quot;&#x27;+s.url+&#x27;&quot; target=&quot;_blank&quot; rel=&quot;noreferrer&quot;&gt;&#x27;+s.title+&#x27;&lt;/a&gt;&lt;/p&gt;&#x27;).join(&#x27;&#x27;):&#x27;&#x27;;
@@ -243,22 +257,104 @@ const helperHistory=[];
 function helperAdd(role,text){const d=document.createElement(&#x27;div&#x27;);
  const b=document.createElement(&#x27;strong&#x27;);b.textContent=role===&#x27;user&#x27;?&#x27;You: &#x27;:&#x27;Helper: &#x27;;
  const s=document.createElement(&#x27;span&#x27;);s.textContent=text;
- d.appendChild(b);d.appendChild(s);$(&#x27;helperLog&#x27;).appendChild(d);}
-async function helperSend(msg){
- helperAdd(&#x27;user&#x27;,msg);
+ d.appendChild(b);d.appendChild(s);$(&#x27;helperLog&#x27;).appendChild(d);
+ while($(&#x27;helperLog&#x27;).children.length&gt;12)$(&#x27;helperLog&#x27;).removeChild($(&#x27;helperLog&#x27;).firstChild);}
+async function helperSend(msg,quiet){
+ if(!quiet)helperAdd(&#x27;user&#x27;,msg);
  $(&#x27;helperAsk&#x27;).disabled=true;$(&#x27;helperOptimize&#x27;).disabled=true;$(&#x27;helperStatus&#x27;).textContent=&#x27;thinking…&#x27;;
  try{const r=await fetch(&#x27;/api/helper&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},
    body:JSON.stringify({message:msg,history:helperHistory})});
   const d=await r.json();if(d.error)throw new Error(d.error);
   helperAdd(&#x27;helper&#x27;,d.reply);
+  if(d.action)helperGateAction(d.action);
   helperHistory.push({role:&#x27;user&#x27;,content:msg},{role:&#x27;assistant&#x27;,content:d.reply});
+  while(helperHistory.length&gt;12)helperHistory.splice(0,2);
  }catch(e){helperAdd(&#x27;helper&#x27;,&#x27;Sorry — &#x27;+e.message);}
  $(&#x27;helperAsk&#x27;).disabled=false;$(&#x27;helperOptimize&#x27;).disabled=false;$(&#x27;helperStatus&#x27;).textContent=&#x27;&#x27;;}
+let helperPerm=null;
+let helperPending=null;
+function helperGateAction(action){
+ if(helperPerm===&#x27;yes&#x27;){ runHelperAction(action); }
+ else if(helperPerm===null){ helperPending=action; showPermPrompt(action); }
+}
+function showPermPrompt(action){
+ const wrap=document.createElement(&#x27;div&#x27;);
+ const q=document.createElement(&#x27;div&#x27;);
+ q.textContent=&#x27;I can do tasks for you on this PC - like &quot;&#x27;+action.label+&#x27;&quot; - and set everything up, guiding you step by step through the parts only you can do. Should I?&#x27;;
+ const by=document.createElement(&#x27;button&#x27;);by.type=&#x27;button&#x27;;by.textContent=&#x27;Yes&#x27;;
+ const bn=document.createElement(&#x27;button&#x27;);bn.type=&#x27;button&#x27;;bn.textContent=&#x27;No&#x27;;bn.style.marginLeft=&#x27;8px&#x27;;
+ by.onclick=async()=&gt;{ by.disabled=true;bn.disabled=true;helperPerm=&#x27;yes&#x27;;
+  helperAppNote(&#x27;You said yes - the helper can do tasks for you.&#x27;,false);
+  const pending=helperPending;helperPending=null;
+  if(pending&amp;&amp;pending.kind===&#x27;optimize&#x27;){ await helperSend(&#x27;(Yes - permission granted. Please set everything up for me: do everything you can automatically, and walk me through anything only I can do, one step at a time.)&#x27;,true); }
+  else if(pending){ runHelperAction(pending); } };
+ bn.onclick=()=&gt;{ by.disabled=true;bn.disabled=true;helperPerm=&#x27;no&#x27;;helperPending=null;
+  helperAppNote(&#x27;You said no - the helper will only give advice, never run tasks.&#x27;); };
+ wrap.appendChild(q);wrap.appendChild(by);wrap.appendChild(bn);
+ $(&#x27;helperLog&#x27;).appendChild(wrap);
+ while($(&#x27;helperLog&#x27;).children.length&gt;12)$(&#x27;helperLog&#x27;).removeChild($(&#x27;helperLog&#x27;).firstChild);
+}
+function helperAppNote(text,push){
+ const d=document.createElement(&#x27;div&#x27;);
+ const b=document.createElement(&#x27;strong&#x27;);b.textContent=&#x27;App: &#x27;;
+ const sp=document.createElement(&#x27;span&#x27;);sp.textContent=text;
+ d.appendChild(b);d.appendChild(sp);$(&#x27;helperLog&#x27;).appendChild(d);
+ while($(&#x27;helperLog&#x27;).children.length&gt;12)$(&#x27;helperLog&#x27;).removeChild($(&#x27;helperLog&#x27;).firstChild);
+ if(push!==false){helperHistory.push({role:&#x27;user&#x27;,content:&#x27;(App report) &#x27;+text});
+  while(helperHistory.length&gt;12)helperHistory.splice(0,2);}
+}
+async function helperFollowUp(text){
+ helperAppNote(text,false);
+ await helperSend(&#x27;(The app just did that. Result: &#x27;+text+&#x27;)&#x27;,true);
+}
+async function runHelperAction(a){
+ $(&#x27;helperAsk&#x27;).disabled=true;$(&#x27;helperOptimize&#x27;).disabled=true;
+ try{
+  if(a.kind===&#x27;check&#x27;){
+   const r=await fetch(&#x27;/api/health&#x27;);const d=await r.json();
+   const bad=(d.checks||[]).filter(c=&gt;c.level!==&#x27;ok&#x27;).map(c=&gt;c.name+&#x27;: &#x27;+c.message);
+   const adv=d.advice?d.advice.headline:&#x27;&#x27;;
+   await helperFollowUp(&#x27;Setup check done. &#x27;+adv+(bad.length?(&#x27; Problems found - &#x27;+bad.join(&#x27;; &#x27;)):&#x27; Everything checked out OK.&#x27;));
+  }else if(a.kind===&#x27;setup&#x27;){
+   const r=await fetch(&#x27;/api/setup&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   const done=await new Promise(res=&gt;{const poll=setInterval(async()=&gt;{try{const st=await (await fetch(&#x27;/api/setup-status&#x27;)).json();
+     if(st.status===&#x27;done&#x27;||st.status===&#x27;error&#x27;){clearInterval(poll);res(st);}}catch(e){clearInterval(poll);res({status:&#x27;error&#x27;,message:e.message});}},2000);});
+   if(done.status===&#x27;done&#x27;)loadModels();
+   await helperFollowUp(&#x27;The one-click setup finished with status: &#x27;+done.status+&#x27;. &#x27;+(done.message||&#x27;&#x27;));
+  }else if(a.kind===&#x27;cleanstart&#x27;){
+   const r=await fetch(&#x27;/api/restart-lmstudio&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   const done=await new Promise(res=&gt;{const poll=setInterval(async()=&gt;{try{const st=await (await fetch(&#x27;/api/restart-status&#x27;)).json();
+     if(st.status===&#x27;done&#x27;||st.status===&#x27;error&#x27;){clearInterval(poll);res(st);}}catch(e){clearInterval(poll);res({status:&#x27;error&#x27;,message:e.message});}},1500);});
+   if(done.status===&#x27;done&#x27;)loadModels();
+   await helperFollowUp(&#x27;The clean start finished with status: &#x27;+done.status+&#x27;. &#x27;+(done.message||&#x27;&#x27;));
+  }else if(a.kind===&#x27;backup&#x27;){
+   const r=await fetch(&#x27;/api/backup&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   helperAppNote(d.message||&#x27;Backup saved.&#x27;);
+  }else if(a.kind===&#x27;logs&#x27;){
+   const v=a.arg===0?null:a.arg;
+   const r=await fetch(&#x27;/api/config&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify({log_keep_days:v})});
+   if(!r.ok)throw new Error(&#x27;the setting did not save&#x27;);
+   helperAppNote(v===null?&#x27;Log keeping set to: keep everything.&#x27;:(&#x27;Log keeping set to: delete after &#x27;+v+(v===1?&#x27; day.&#x27;:&#x27; days.&#x27;)));
+  }else if(a.kind===&#x27;fallback&#x27;){
+   const r=await fetch(&#x27;/api/fallback&#x27;,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:&#x27;{}&#x27;});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   helperAppNote(d.message||&#x27;Switched back to the previous version.&#x27;);
+  }
+ }catch(e){ helperAppNote(&#x27;That did not work: &#x27;+e.message); }
+ $(&#x27;helperAsk&#x27;).disabled=false;$(&#x27;helperOptimize&#x27;).disabled=false;
+}
+$(&#x27;helperFab&#x27;).onclick=()=&gt;{const p=$(&#x27;helperPanel&#x27;);const open=p.classList.toggle(&#x27;open&#x27;);if(open)$(&#x27;helperInput&#x27;).focus();};
+$(&#x27;helperMin&#x27;).onclick=()=&gt;{$(&#x27;helperPanel&#x27;).classList.remove(&#x27;open&#x27;);};
 $(&#x27;helperAsk&#x27;).onclick=async()=&gt;{
  const msg=$(&#x27;helperInput&#x27;).value.trim();if(!msg)return;
  $(&#x27;helperInput&#x27;).value=&#x27;&#x27;;await helperSend(msg);};
 $(&#x27;helperOptimize&#x27;).onclick=async()=&gt;{
- await helperSend(&#x27;Optimize my setup — walk me through the best settings for my PC, one step at a time.&#x27;);};
+ if(helperPerm===&#x27;yes&#x27;){ await helperSend(&#x27;Optimize my setup — walk me through the best settings for my PC, one step at a time.&#x27;); }
+ else if(helperPerm===null){ helperPending={kind:&#x27;optimize&#x27;,label:&#x27;Set up and optimize my PC for me&#x27;}; showPermPrompt(helperPending); }
+ else { await helperSend(&#x27;Optimize my setup — walk me through the best settings for my PC, one step at a time. (Advice only - I said no to tasks.)&#x27;); }};
 
 async function loadMgr(){
  try{
@@ -307,15 +403,15 @@ loadMgr();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
 
 <h2>Step 1 — Download the zip and unzip it</h2>
-<p>The friend gets one file, <strong>local-llm-v1.0-friends.zip</strong>. Unzipped, it is one folder with everything inside:</p>
-<pre>local-llm-v1.0/
+<p>The friend gets one file, <strong>local-llm-v1.3-friends.zip</strong>. Unzipped, it is one folder with everything inside:</p>
+<pre>local-llm-v1.3/
   run.bat            ← the only file they ever double-click
   app.py             ← the app itself
   updater.py         ← keeps it up to date and repairs it
   config.json        ← their settings (the only file ever saved)
   SETUP.md           ← the full guide, in plain words
   START HERE.txt
-  README-v1.0.md     ← what changed in this version
+  README-v1.3.md     ← what changed in this version
   close-app-tab.ps1, launcher-home.txt, version.txt
   test_app.py, test_updater.py  ← self-tests</pre>
 
@@ -323,7 +419,7 @@ loadMgr();
 <p>On Windows, run.bat does the whole start by itself: it fully restarts LM Studio (minimized), starts its server, runs the updater, then opens the app page in the browser. Nothing to type, nothing to install beyond Python and LM Studio (SETUP.md Parts 1–2 walk through those clicks).</p>
 <p>The updater's part really ran here on the unzipped folder — it checked the live update channel, found v2.9 current, and made the automatic backup:</p>
 <pre>Documents/LocalLLM-backup.zip   ✓ created by itself at start
-Update channel: halloweenboy99/local-llm-releases — v1.0 is current</pre>
+Update channel: halloweenboy99/local-llm-releases — v1.3 is current</pre>
 
 <h2>Step 3 — One click downloads the models: "Set it all up for me"</h2>
 <p>The app reads the PC (graphics card, memory, disk), picks the best models that fit it, and downloads exactly those through LM Studio — each file checked as it lands, and it stops with a plain report if anything fails. On a PC without LM Studio yet, it stops honestly instead of guessing:</p>
