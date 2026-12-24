@@ -1,0 +1,40 @@
+IF SOMETHING IS BROKEN
+======================
+
+Don't panic. Your models are safe — updates and fallbacks never
+delete them, and LM Studio itself is untouched. Work down this
+list; stop at the first one that fixes it.
+
+1. CLOSE AND REOPEN
+   Close the app's window (the "Local LLM server" window on your
+   taskbar) and double-click run.bat again. The launcher checks
+   everything as it starts, and if a newer version won't start,
+   it falls back to the previous one BY ITSELF.
+
+2. USE THE "GO BACK" BUTTON (if the app page opens)
+   On the app page, in "Your models & housekeeping", click
+   "Go back to the previous version". Then close the app window
+   and double-click run.bat in the ORIGINAL folder you unzipped
+   (the one with launcher-home.txt in it).
+
+3. DELETE ONE SMALL FILE BY HAND (works even if the app won't open)
+   The app's folders sit side by side in one place. In the folder
+   that CONTAINS the local-llm-v... folders, find the small file
+   named:
+
+       local-llm-latest.txt
+
+   Delete it. Then double-click run.bat in the original folder.
+   The app starts on the original version, as it was.
+
+4. START OVER FROM YOUR BACKUP OR A FRESH COPY
+   If you made a backup (the app's "Back up my setup" button),
+   unzip it anywhere and double-click its run.bat. No backup?
+   Ask the person who gave you this setup for a fresh copy of
+   the folder, unzip it, and double-click its run.bat. Your
+   models are still on your PC — the new copy finds them by
+   itself, and the "Set it all up for me" button can fetch
+   anything that is missing.
+
+Still stuck? The Setup helper on the app page answers questions,
+and SETUP.md has a section called "If something is broken".

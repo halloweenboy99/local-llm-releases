@@ -1,0 +1,37 @@
+START HERE
+==========
+
+Brand new to this? Perfect — this was made for you. Three steps:
+
+1. UNZIP THIS FOLDER.
+   If you got this as a zip file (a single packed file), right-click
+   it — press the RIGHT mouse button on it — and click "Extract All".
+   That unpacks it into a normal folder. Work in that folder.
+
+2. READ SETUP.md.
+   It's in this folder. Open it and follow it from the top, one part
+   at a time. It explains every word and every click, and tells you
+   what you should see after each step so you know it worked.
+   You don't need to know anything beforehand.
+
+3. WHEN SETUP.md TELLS YOU TO, DOUBLE-CLICK run.bat.
+   (Double-click = press the left mouse button twice, quickly.)
+   That one file starts everything and opens the app in your web
+   browser. Almost everything after that is buttons on the app's
+   page — including one that downloads the models for you, and a
+   helper at the bottom that answers questions.
+
+Good to know: the app updates itself. When a newer version is
+ready, it arrives by itself the next time you start — you never
+have to re-download this folder. And if anything ever goes
+wrong, open IF SOMETHING IS BROKEN.txt in this folder.
+
+Two things NOT to do:
+- Don't open app.py. It's the program itself — run.bat runs it
+  for you. The other files are parts of the machine too.
+- Don't worry about breaking anything. Nothing here can change
+  your PC's settings, and quitting is always safe.
+
+To stop the app later: find the minimized window on the strip at
+the very bottom of your screen (the taskbar) labelled
+"Local LLM server" and close it with its X button.
