@@ -1,0 +1,9 @@
+{
+  "recs_url": "https://gist.githubusercontent.com/halloweenboy99/238ef3f8607310bed8ecf9cbcf8bb1d8/raw/local-llm-recs.json",
+  "models": {
+    "coding": "",
+    "unlocked": "",
+    "checker": ""
+  },
+  "update_url": "https://raw.githubusercontent.com/halloweenboy99/local-llm-releases/main/release.json"
+}
