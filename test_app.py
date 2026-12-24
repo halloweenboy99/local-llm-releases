@@ -500,11 +500,12 @@ finally:
 assert removed == ["Qwen3.8-27B-UD-Q2_K_XL.gguf"], removed
 assert (_mdir / "Qwen3.8-27B-UD-Q3_K_XL.gguf").exists(), "new file deleted!"
 assert (_mdir / "Other-Model-Q4_K_M.gguf").exists(), "unrelated model deleted!"
-print("v2.9 app tests OK")
+print("v2.10 app tests OK")
 
 
 # v2.9: Close everything button + endpoint, and a real exit proof
-assert 'id="exitBtn"' in app.PAGE and "Close everything" in app.PAGE
+assert 'id="exitBtn"' in app.PAGE and "exitbar" in app.PAGE and "position:sticky" in app.PAGE and "border-radius:999px" in app.PAGE
+assert "barStatus" in app.PAGE and "syncBar" in app.PAGE  # v2.10: live status in the sticky bar  # v2.10 sticky pill and "Close everything" in app.PAGE
 app.ALLOW_EXIT = False
 assert app.schedule_shutdown() is False
 app.ALLOW_EXIT = True
