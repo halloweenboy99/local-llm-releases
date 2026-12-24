@@ -241,8 +241,9 @@ or from My Models), find the settings panel, and set:
    makes the writer think longer on hard problems). Not sure what
    to type? Click **Fill in an example question**, then **Run**.
 
-**Stuck, or something looks wrong?** Scroll to the **Setup
-helper** at the bottom of the page and just ask it — in plain
+**Stuck, or something looks wrong?** Click the **Setup
+helper** button in the bottom corner of the page - it follows
+you as you scroll, so it is always there - and just ask it — in plain
 words, like "why is it slow?" or "which file do I download?".
 It answers using this guide and your own PC's readings, one
 step at a time. It only covers this setup. It can also
@@ -252,19 +253,37 @@ one model and one setting at a time, checking what you see on
 each screen as you go, and finishing by comparing your speed
 with what your tier should get.
 
+The helper can also **do** things, not just describe them. The
+first time it could run a task for you - checking your setup,
+downloading the models, clean-starting LM Studio, saving a
+backup, setting how long logs are kept, or going back to the
+previous version if an update broke something - it asks **one**
+yes/no question: may it do tasks for you? Click **Yes** and it
+sets everything up by itself, doing everything it can
+automatically and walking you step by step through the parts
+only you can do (like LM Studio's settings screens), and
+then optimizes it the same way. Click **No** and it sticks
+to advice only, and never asks again.
+The helper lives in a chat box: the **Setup helper** button in
+the bottom corner follows you as you scroll - click it whenever
+you need help, and **Minimize** tucks the chat back into the
+button when you're done.
+
 **Reading the result page:**
 - **Final answer** — the answer, after any fixes. This is the one
   to use.
-- **Checker review** — what the second model thought of the draft.
-  "VERDICT: PASS" means it was happy. If it asked for changes,
-  you'll see its list, and the final answer above already includes
-  the fixes.
+- **Checker verdict** — when a run finishes, the checker's
+  one-word verdict stays on the page: PASS means it was happy;
+  REVISE means it asked for changes (the final answer above
+  already includes them). The checker's full working notes and
+  the first draft are deleted automatically — only the final
+  answer stays, so old text never piles up. If a run stops
+  short instead, everything is kept so you can see where it
+  got to.
 - **Static check** (Coding set only, if you installed ShellCheck)
   — a program read any scripts in the answer and reported
   problems. Nothing was run; it's a read-through, like a spell
   check for code.
-- **First draft** (collapsed at the bottom) — the writer's
-  original, kept so you can compare if you're curious.
 
 **How long should a run take?** On the standard tier, a typical
 Coding question finishes in well under a minute; the 27B writes at
@@ -468,8 +487,9 @@ text file.
   is really there before continuing. The app itself sends
   nothing about you; a model download is a download, the same
   as clicking Download inside LM Studio.
-- The **Setup helper** at the bottom of the page runs on your
-  own PC with your own models, exactly like the main app: your
+- The **Setup helper** (the button in the bottom corner of
+  the page, which opens its chat box) runs on your own PC with
+  your own models, exactly like the main app: your
   question goes to LM Studio on the same machine and nowhere
   else. It answers from this guide plus the same card/RAM/disk
   readings described above. It keeps no history — the

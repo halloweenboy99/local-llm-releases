@@ -1,17 +1,17 @@
 {
-  "version": "1.0",
-  "notes": "First release.",
+  "version": "1.3",
+  "notes": "The helper asks once, then sets everything up and optimizes it; helper chat box follows you.",
   "files": {
-    "README-v1.0.md": "48b68ac48dd9c7cf1b34c0fab28352a335b770fb90c4499f4d3cd2f0567e0731",
-    "SETUP.md": "06e1ed1c64d304d79de918c51ae8f3ad3226647d756054e8417654039577df2f",
+    "README-v1.3.md": "598882bdfbb46170f106aa80e62ae86b315cdf477d784cf2b82ec54d741d553e",
+    "SETUP.md": "c000be79a9d8a8e3a0745a41679dd5e0e29d89260568ce32868edf1453d43ade",
     "START HERE.txt": "38fd0f4da5320124547866126bf6867eabc9793e1bca25b563eef85cb5f50388",
-    "app.py": "4cef8790b2a7717aa7913621ad0fe64f9ba392af50e796b9d22d653d244e27fd",
+    "app.py": "32f7949ec01ab7dc02044f75939d3b07870ffddd3f644e7e89ea6d2e646b83e4",
     "close-app-tab.ps1": "b7892bb6916be69168074e44c08f64b53bd49a4effe9d2b813c04ea66466404b",
     "config.json": "d9c41394e5834b84c3c8deccbb550ef9698aa8950e627a166b537ef922fdb1fd",
     "run.bat": "f6ab393428c3a1e5dd0727f079ae5ca121178a656e1891a4d25080362abb6cbd",
-    "test_app.py": "7c7da5a29d03510a2771f78c5daad28df049d5400207ea10f6a41646258207c8",
+    "test_app.py": "b9342248111cb0dec23e9bee333fc7de7cae0354b56577b10c986b326d95cb71",
     "test_updater.py": "7a4acd7b3f494673b1c7d90ea28e1a738cc6990148a58f3b9658c83394e85abb",
     "updater.py": "63a6b72315422bff8be0be3e9c47555b50a844c5875bac70fcdd8fdc18552046",
-    "version.txt": "5717e7c840171019a4eeab5b79a7f894a4986eaff93d04ec5b12c9a189f594bf"
+    "version.txt": "b6403da9b22abe355ad17208a336e658322c5d1d7ff646ca7b9229237ba4aef4"
   }
 }

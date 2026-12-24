@@ -500,12 +500,12 @@ finally:
 assert removed == ["Qwen3.8-27B-UD-Q2_K_XL.gguf"], removed
 assert (_mdir / "Qwen3.8-27B-UD-Q3_K_XL.gguf").exists(), "new file deleted!"
 assert (_mdir / "Other-Model-Q4_K_M.gguf").exists(), "unrelated model deleted!"
-print("v1.0 app tests OK")
+print("v1.1 app tests OK")
 
 
 # v2.9: Close everything button + endpoint, and a real exit proof
 assert 'id="exitBtn"' in app.PAGE and "exitbar" in app.PAGE and "position:sticky" in app.PAGE and "border-radius:999px" in app.PAGE
-assert "barStatus" in app.PAGE and "syncBar" in app.PAGE  # v1.0: live status in the sticky bar  # v1.0 sticky pill and "Close everything" in app.PAGE
+assert "barStatus" in app.PAGE and "syncBar" in app.PAGE  # v1.1: live status in the sticky bar  # v1.1 sticky pill and "Close everything" in app.PAGE
 app.ALLOW_EXIT = False
 assert app.schedule_shutdown() is False
 app.ALLOW_EXIT = True
@@ -530,5 +530,53 @@ try:
 finally:
     if _p.poll() is None:
         _p.kill()
+
+# v1.1: a finished run auto-deletes its working notes (first draft + the
+# checker's full review), leaving the verdict line and the final answer;
+# a stopped run keeps everything. The helper log and history are capped
+# so older exchanges delete themselves.
+for _marker in ('id="reviewWrap"', 'id="draftWrap"', 'working notes were removed',
+                'helperHistory.splice(0,2)', 'children.length>12'):
+    assert _marker in app.PAGE, _marker
+print("v1.1 app tests OK")
+
+# v1.2: the helper can DO things - a whitelisted [[do:...]] tag in its
+# reply becomes a one-click action for the user; anything else is
+# stripped and ignored, and helper_reply still returns clean text.
+_t, _a = app._parse_helper_action("Let me look.\n[[do:check]]")
+assert _t == "Let me look." and _a and _a["kind"] == "check", (_t, _a)
+_t, _a = app._parse_helper_action("Sure.\n[[do:logs:30]]")
+assert _a and _a["kind"] == "logs" and _a["arg"] == 30, (_t, _a)
+_t, _a = app._parse_helper_action("Boom [[do:wipe]] gone")
+assert _a is None and "[[do" not in _t, (_t, _a)
+_t, _a = app._parse_helper_action("plain answer")
+assert _t == "plain answer" and _a is None, (_t, _a)
+_real_chat = app.chat
+try:
+    app.chat = lambda *a, **k: "I can run the check for you.\n[[do:check]]"
+    _t, _a = app.helper_reply_with_action(cfg, "is my setup ok?", [])
+    assert _a and _a["kind"] == "check" and "[[do" not in _t, (_t, _a)
+    assert app.helper_reply(cfg, "is my setup ok?", []) == _t
+finally:
+    app.chat = _real_chat
+_hsys2 = app._helper_system_prompt(cfg)
+assert "DOING THINGS" in _hsys2 and "[[do:check]]" in _hsys2, _hsys2[:400]
+assert "runHelperAction" in app.PAGE and "helperGateAction" in app.PAGE
+# v1.2: the helper is a floating chat box - a follow-you button opens
+# it from anywhere on the page, Minimize tucks it back to the button
+for _marker in ('id="helperPanel"', 'id="helperFab"', 'id="helperMin"',
+                "classList.toggle('open')", '#helperFab{position:fixed'):
+    assert _marker in app.PAGE, _marker
+print("v1.2 app tests OK")
+
+# v1.3: the helper asks ONCE for permission (yes/no) before doing
+# tasks; a yes lets its actions run by themselves while it sets
+# everything up and guides the user's own steps one at a time
+for _marker in ('helperPerm', 'showPermPrompt', "You said yes",
+                "You said no", "permission granted"):
+    assert _marker in app.PAGE, _marker
+assert "carry straight on into optimizing" in app._helper_system_prompt(cfg)
+assert "and then optimize it" in app.PAGE
+print("v1.3 app tests OK")
 
 print("ALL TESTS PASSED", CALLS)

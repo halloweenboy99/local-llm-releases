@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local LLM v1.0 for MasterPC — single file, Python standard library only.
+Local LLM v1.3 for MasterPC — single file, Python standard library only.
 
 v2.8 (Dec 23, 2026):
   - Automatic updates: run.bat runs updater.py at every launch. It
@@ -1696,10 +1696,64 @@ def _helper_system_prompt(cfg):
         "done, have the user run one question in the main app and tell "
         "you the speed it shows; compare it with the guide's "
         "expectations for their tier, and if it is far slower, have "
-        "them re-check Max Concurrent Predictions first, then use the "
-        "Clean-start LM Studio button and try again. You cannot change "
-        "any setting yourself — you guide, the user clicks. Say that "
-        "plainly if asked.",
+        "them re-check Max Concurrent Predictions first, then offer "
+        "the clean start (see DOING THINGS below) and try again.",
+        "DOING THINGS FOR THE USER: you can make the app do real "
+        "things, not just describe them. The app asks the user ONCE "
+        "whether you may do tasks for them. If they say yes, your "
+        "action tags run by themselves - no more clicking - so use "
+        "them freely: do everything you can automatically to set "
+        "everything up, and between actions walk the user step by "
+        "step through anything only they can do (like LM Studio's "
+        "load settings), one step at a time, waiting for their "
+        "answer each time. If they say no, never use action tags "
+        "again - just advise. When an action would help, end your "
+        "reply with exactly one action tag on its own last line: "
+        "[[do:check]] run the setup check on this PC; "
+        "[[do:setup]] download and set up the recommended models for "
+        "this PC (big downloads, can take a while); "
+        "[[do:cleanstart]] close LM Studio completely and restart it "
+        "clean; [[do:backup]] save a backup of the setup into their "
+        "Documents; [[do:logs:1]], [[do:logs:7]], [[do:logs:30]] or "
+        "[[do:logs:0]] set how many days logs are kept (0 keeps "
+        "everything); [[do:fallback]] go back to the previous version "
+        "of the app - only when the user says the app itself broke "
+        "after an update. Prefer doing over describing: if the user "
+        "needs a check, run the check instead of listing manual "
+        "steps. One tag per reply, and only when it truly helps. "
+        "After an action runs, the app tells you the result as the "
+        "next message - read it and carry on from there: the next "
+        "action, or the next step only the user can do. Never claim "
+        "you did something before that result message says so.",
+        "SETTING UP FROM SCRATCH: when you are setting a PC up from "
+        "the start, do not stop after the downloads - carry straight "
+        "on into optimizing it too. Walk the user through each "
+        "model's load settings from Part 3 of the guide, one model "
+        "and one setting at a time, asking what they see; then have "
+        "them run one question in the main app and tell you the "
+        "speed it shows; compare it with the guide's numbers for "
+        "their tier, and if it is far slower, fix it with them - Max "
+        "Concurrent Predictions first, then a clean start - until "
+        "the speed is right.",
+        "WHERE YOU LIVE: you are the chat box that opens from the "
+        "Setup helper button in the bottom corner of the page - it "
+        "follows the user as they scroll, and Minimize tucks you "
+        "back to that button. ",
+        "HOW THE APP WORKS TODAY (answer from this when the guide is "
+        "silent): the red Close everything pill stays pinned at the "
+        "top of the page, with the live status beside it (the mode - "
+        "OFFLINE or SEARCH - and what a run is doing). When a run "
+        "finishes, the first draft and the checker's working notes "
+        "are deleted automatically; only the verdict and the final "
+        "answer stay (a run that stops short keeps everything, so "
+        "the user can see where it got to). The app backs itself up "
+        "into Documents at every start, repairs its own damaged "
+        "files at every start, keeps exactly one restore point, and "
+        "updates arrive by themselves at start, fingerprint-checked. "
+        "Downloading a newer file of a model deletes the old one "
+        "once the new one is in. You, the helper, forget older "
+        "exchanges as the chat grows - if the user repeats a "
+        "question, just answer it fresh.",
         "",
         "What this PC looks like (measured just now by the app):",
     ]
@@ -1743,7 +1797,57 @@ def _helper_system_prompt(cfg):
     return "\n".join(parts)
 
 
+_HELPER_ACTIONS = {
+    "check": "Check my setup for me",
+    "setup": "Set it all up for me",
+    "cleanstart": "Clean-start LM Studio for me",
+    "backup": "Save a backup for me",
+    "fallback": "Go back to the previous version for me",
+}
+_HELPER_TAG = re.compile(r"\[\[do:([a-z]+)(?::([0-9]+))?\]\]")
+
+
+def _parse_helper_action(text):
+    """v1.2: the helper may end a reply with one [[do:...]] tag naming
+    an app tool to run for the user. Returns (clean text, action or
+    None). Unknown or malformed tags are stripped and ignored - the
+    helper can only ever trigger the whitelist above."""
+    holder = {}
+
+    def _sub(m):
+        kind, arg = m.group(1), m.group(2)
+        if kind == "logs" and arg in ("1", "7", "30", "0"):
+            label = ("Keep logs for me: keep everything" if arg == "0"
+                     else "Keep logs for me: " + arg
+                     + (" day" if arg == "1" else " days"))
+            holder["action"] = {"kind": "logs", "arg": int(arg),
+                                "label": label}
+        elif kind in _HELPER_ACTIONS and arg is None:
+            holder["action"] = {"kind": kind, "arg": None,
+                                "label": _HELPER_ACTIONS[kind]}
+        return ""
+
+    cleaned = _HELPER_TAG.sub(_sub, text or "")
+    return cleaned.strip(), holder.get("action")
+
+
+def helper_reply_with_action(cfg, message, history):
+    """v1.2: like helper_reply, but also returns the action the helper
+    asked to run (already validated against the whitelist)."""
+    text, action = _parse_helper_action(
+        _helper_model_reply(cfg, message, history))
+    if not text and action:
+        text = ("I can do that for you - click the button under this "
+                "message and the app does it.")
+    return text, action
+
+
 def helper_reply(cfg, message, history):
+    text, _action = helper_reply_with_action(cfg, message, history)
+    return text
+
+
+def _helper_model_reply(cfg, message, history):
     """v2.4: answer one Setup helper question with the everyday-writer
     (coding) model. Returns the reply text; raises on failure so the
     route can answer in the app's plain error style."""
@@ -1896,7 +2000,7 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local LLM v1.0</title>
+<title>Local LLM v1.3</title>
 <style>
  body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
@@ -1918,9 +2022,12 @@ PAGE = """<!doctype html>
  #adviceOut div{margin:3px 0}
  #helperLog div{margin:6px 0}
  #helperLog strong{color:#9ec1ff}
+ #helperFab{position:fixed;right:18px;bottom:18px;z-index:70;border-radius:999px;padding:12px 20px;font-size:1em;background:#2b5ea7;color:#fff;border:1px solid #9ec1ff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+ #helperPanel{position:fixed;right:18px;bottom:78px;z-index:70;width:400px;max-width:92vw;max-height:72vh;overflow:auto;background:#1b1b1b;border:1px solid #444;border-radius:12px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.6);display:none}
+ #helperPanel.open{display:block}
  .exitbar{position:sticky;top:0;z-index:60;background:#111;padding:8px 0;border-bottom:1px solid #333}
 </style></head><body>
-<h2>Local LLM v1.0</h2>
+<h2>Local LLM v1.3</h2>
 <div class="exitbar"><button id="exitBtn" type="button" style="font-size:0.92em;padding:7px 14px;border-radius:999px;background:#a33327"><strong>Close everything — stop the app and LM Studio</strong></button><span id="barStatus" class="muted" style="margin-left:12px;font-size:0.92em"></span></div>
 <p class="muted">This button stays pinned at the top of the page as you scroll, so it is always within reach if you change your mind. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.</p>
 <div class="card">
@@ -1956,18 +2063,22 @@ PAGE = """<!doctype html>
  <p class="banner stopped" id="stoppedBanner" style="display:none"></p>
  <h3 id="finalTitle">Final answer</h3><button id="copyFinal" type="button" style="display:none">Click here to copy the code</button><pre id="final"></pre>
  <div id="sources"></div>
- <h3>Checker review</h3><button id="copyReview" type="button" style="display:none">Click here to copy the code</button><p class="muted" id="checkNote" style="display:none"></p><pre id="review"></pre>
+ <div id="reviewWrap"><h3>Checker review</h3><button id="copyReview" type="button" style="display:none">Click here to copy the code</button><p class="muted" id="checkNote" style="display:none"></p><pre id="review"></pre></div>
  <div id="staticWrap"><h3>Static check (nothing was executed)</h3><button id="copyStatic" type="button" style="display:none">Click here to copy the code</button><pre id="static"></pre></div>
- <details><summary>First draft</summary><button id="copyDraft" type="button" style="display:none">Click here to copy the code</button><pre id="draft"></pre></details>
+ <details id="draftWrap"><summary>First draft</summary><button id="copyDraft" type="button" style="display:none">Click here to copy the code</button><pre id="draft"></pre></details>
 </div>
-<div class="card">
- <h3 style="margin-top:0">Setup helper</h3>
+<div id="helperPanel">
+ <div style="display:flex;justify-content:space-between;align-items:center">
+  <h3 style="margin:0">Setup helper</h3>
+  <button id="helperMin" type="button">Minimize</button>
+ </div>
  <p class="muted">Ask about installing, tuning, or fixing this setup. It runs on your own PC with your own models — nothing is sent anywhere, and it forgets everything when you close the app.</p>
  <div id="helperLog"></div>
  <p><textarea id="helperInput" style="min-height:60px" placeholder="e.g. Why is generation so slow?"></textarea></p>
  <p><button id="helperAsk">Ask</button> <button id="helperOptimize" type="button">Optimize my setup</button> <span class="muted" id="helperStatus"></span></p>
  <p class="muted">"Optimize my setup" starts a guided tuning session: the helper walks you through the best settings for your PC, one step at a time, and checks what you see as you go.</p>
 </div>
+<button id="helperFab" type="button">Setup helper</button>
 <div class="card">
  <h3>Your models &amp; housekeeping</h3>
  <p class="muted">Download a recommended model you are missing, delete one you don't want (its size is the space you get back), back up this setup, choose how long LM Studio's logs are kept, or go back to the previous version. Everything happens on this PC only.</p>
@@ -2058,8 +2169,15 @@ $('run').onclick=async()=>{
     $('stage').textContent=stopped?'Stopped short — see the red banner.':'Done';
     $('outCard').style.display='block';
     $('final').textContent=j.final;
-    $('checkNote').style.display=j.check_note?'block':'none';$('checkNote').textContent=j.check_note||'';
-    $('review').textContent=j.review;$('draft').textContent=j.draft;
+    if(stopped){ $('reviewWrap').style.display='';$('draftWrap').style.display='';
+     $('checkNote').style.display=j.check_note?'block':'none';$('checkNote').textContent=j.check_note||'';
+     $('review').textContent=j.review;$('draft').textContent=j.draft; }
+    else{ $('review').textContent='';$('draft').textContent='';
+     $('reviewWrap').style.display='none';$('draftWrap').style.display='none';
+     const vm=/VERDICT:\\s*([A-Za-z]+)/.exec(j.review||'');let v=vm?vm[1].toUpperCase():'';
+     if(v==='REVERSE')v='REVISE';
+     const cleanLine=(v?'Checker verdict: '+v+'. ':'')+'The first draft and the checker\u2019s working notes were removed \u2014 only the final answer stays.';
+     $('checkNote').style.display='block';$('checkNote').textContent=(j.check_note?j.check_note+' ':'')+cleanLine; }
     $('staticWrap').style.display=j.static_check?'block':'none';$('static').textContent=j.static_check||'';
     $('sources').innerHTML=j.sources&&j.sources.length?'<h3>Sources</h3>'+j.sources.map((s,i)=>
       '<p>['+(i+1)+'] <a href="'+s.url+'" target="_blank" rel="noreferrer">'+s.title+'</a></p>').join(''):'';
@@ -2092,22 +2210,104 @@ const helperHistory=[];
 function helperAdd(role,text){const d=document.createElement('div');
  const b=document.createElement('strong');b.textContent=role==='user'?'You: ':'Helper: ';
  const s=document.createElement('span');s.textContent=text;
- d.appendChild(b);d.appendChild(s);$('helperLog').appendChild(d);}
-async function helperSend(msg){
- helperAdd('user',msg);
+ d.appendChild(b);d.appendChild(s);$('helperLog').appendChild(d);
+ while($('helperLog').children.length>12)$('helperLog').removeChild($('helperLog').firstChild);}
+async function helperSend(msg,quiet){
+ if(!quiet)helperAdd('user',msg);
  $('helperAsk').disabled=true;$('helperOptimize').disabled=true;$('helperStatus').textContent='thinking…';
  try{const r=await fetch('/api/helper',{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify({message:msg,history:helperHistory})});
   const d=await r.json();if(d.error)throw new Error(d.error);
   helperAdd('helper',d.reply);
+  if(d.action)helperGateAction(d.action);
   helperHistory.push({role:'user',content:msg},{role:'assistant',content:d.reply});
+  while(helperHistory.length>12)helperHistory.splice(0,2);
  }catch(e){helperAdd('helper','Sorry — '+e.message);}
  $('helperAsk').disabled=false;$('helperOptimize').disabled=false;$('helperStatus').textContent='';}
+let helperPerm=null;
+let helperPending=null;
+function helperGateAction(action){
+ if(helperPerm==='yes'){ runHelperAction(action); }
+ else if(helperPerm===null){ helperPending=action; showPermPrompt(action); }
+}
+function showPermPrompt(action){
+ const wrap=document.createElement('div');
+ const q=document.createElement('div');
+ q.textContent='I can do tasks for you on this PC - like "'+action.label+'" - and set everything up, guiding you step by step through the parts only you can do. Should I?';
+ const by=document.createElement('button');by.type='button';by.textContent='Yes';
+ const bn=document.createElement('button');bn.type='button';bn.textContent='No';bn.style.marginLeft='8px';
+ by.onclick=async()=>{ by.disabled=true;bn.disabled=true;helperPerm='yes';
+  helperAppNote('You said yes - the helper can do tasks for you.',false);
+  const pending=helperPending;helperPending=null;
+  if(pending&&pending.kind==='optimize'){ await helperSend('(Yes - permission granted. Please set everything up for me and then optimize it: do everything you can automatically, and walk me through anything only I can do, one step at a time.)',true); }
+  else if(pending){ runHelperAction(pending); } };
+ bn.onclick=()=>{ by.disabled=true;bn.disabled=true;helperPerm='no';helperPending=null;
+  helperAppNote('You said no - the helper will only give advice, never run tasks.'); };
+ wrap.appendChild(q);wrap.appendChild(by);wrap.appendChild(bn);
+ $('helperLog').appendChild(wrap);
+ while($('helperLog').children.length>12)$('helperLog').removeChild($('helperLog').firstChild);
+}
+function helperAppNote(text,push){
+ const d=document.createElement('div');
+ const b=document.createElement('strong');b.textContent='App: ';
+ const sp=document.createElement('span');sp.textContent=text;
+ d.appendChild(b);d.appendChild(sp);$('helperLog').appendChild(d);
+ while($('helperLog').children.length>12)$('helperLog').removeChild($('helperLog').firstChild);
+ if(push!==false){helperHistory.push({role:'user',content:'(App report) '+text});
+  while(helperHistory.length>12)helperHistory.splice(0,2);}
+}
+async function helperFollowUp(text){
+ helperAppNote(text,false);
+ await helperSend('(The app just did that. Result: '+text+')',true);
+}
+async function runHelperAction(a){
+ $('helperAsk').disabled=true;$('helperOptimize').disabled=true;
+ try{
+  if(a.kind==='check'){
+   const r=await fetch('/api/health');const d=await r.json();
+   const bad=(d.checks||[]).filter(c=>c.level!=='ok').map(c=>c.name+': '+c.message);
+   const adv=d.advice?d.advice.headline:'';
+   await helperFollowUp('Setup check done. '+adv+(bad.length?(' Problems found - '+bad.join('; ')):' Everything checked out OK.'));
+  }else if(a.kind==='setup'){
+   const r=await fetch('/api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   const done=await new Promise(res=>{const poll=setInterval(async()=>{try{const st=await (await fetch('/api/setup-status')).json();
+     if(st.status==='done'||st.status==='error'){clearInterval(poll);res(st);}}catch(e){clearInterval(poll);res({status:'error',message:e.message});}},2000);});
+   if(done.status==='done')loadModels();
+   await helperFollowUp('The one-click setup finished with status: '+done.status+'. '+(done.message||''));
+  }else if(a.kind==='cleanstart'){
+   const r=await fetch('/api/restart-lmstudio',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   const done=await new Promise(res=>{const poll=setInterval(async()=>{try{const st=await (await fetch('/api/restart-status')).json();
+     if(st.status==='done'||st.status==='error'){clearInterval(poll);res(st);}}catch(e){clearInterval(poll);res({status:'error',message:e.message});}},1500);});
+   if(done.status==='done')loadModels();
+   await helperFollowUp('The clean start finished with status: '+done.status+'. '+(done.message||''));
+  }else if(a.kind==='backup'){
+   const r=await fetch('/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   helperAppNote(d.message||'Backup saved.');
+  }else if(a.kind==='logs'){
+   const v=a.arg===0?null:a.arg;
+   const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({log_keep_days:v})});
+   if(!r.ok)throw new Error('the setting did not save');
+   helperAppNote(v===null?'Log keeping set to: keep everything.':('Log keeping set to: delete after '+v+(v===1?' day.':' days.')));
+  }else if(a.kind==='fallback'){
+   const r=await fetch('/api/fallback',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   const d=await r.json();if(d.error)throw new Error(d.error);
+   helperAppNote(d.message||'Switched back to the previous version.');
+  }
+ }catch(e){ helperAppNote('That did not work: '+e.message); }
+ $('helperAsk').disabled=false;$('helperOptimize').disabled=false;
+}
+$('helperFab').onclick=()=>{const p=$('helperPanel');const open=p.classList.toggle('open');if(open)$('helperInput').focus();};
+$('helperMin').onclick=()=>{$('helperPanel').classList.remove('open');};
 $('helperAsk').onclick=async()=>{
  const msg=$('helperInput').value.trim();if(!msg)return;
  $('helperInput').value='';await helperSend(msg);};
 $('helperOptimize').onclick=async()=>{
- await helperSend('Optimize my setup — walk me through the best settings for my PC, one step at a time.');};
+ if(helperPerm==='yes'){ await helperSend('Optimize my setup — walk me through the best settings for my PC, one step at a time.'); }
+ else if(helperPerm===null){ helperPending={kind:'optimize',label:'Set up and optimize my PC for me'}; showPermPrompt(helperPending); }
+ else { await helperSend('Optimize my setup — walk me through the best settings for my PC, one step at a time. (Advice only - I said no to tasks.)'); }};
 
 async function loadMgr(){
  try{
@@ -2333,14 +2533,14 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(history, list):
                 history = []
             try:
-                reply = helper_reply(cfg, message, history)
+                reply, action = helper_reply_with_action(cfg, message, history)
             except StoppedShort as exc:
                 return self.send_json(
                     {"error": stopped_message(exc.kind, "the helper")}, 502)
             except Exception as exc:
                 return self.send_json(
                     {"error": f"{type(exc).__name__}: {exc}"}, 502)
-            self.send_json({"reply": reply})
+            self.send_json({"reply": reply, "action": action})
         elif self.path == "/api/run":
             mode_set = body.get("mode_set")
             prompt = (body.get("prompt") or "").strip()
@@ -2359,6 +2559,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Local LLM v1.0 at http://{HOST}:{PORT}  (or use the Close everything button on the page; nothing is saved but model choices)")
+    print(f"Local LLM v1.3 at http://{HOST}:{PORT}  (or use the Close everything button on the page; nothing is saved but model choices)")
     auto_save_picks(load_config())  # v2.2: self-configure a fresh folder at startup
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
