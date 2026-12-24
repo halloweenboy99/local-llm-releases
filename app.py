@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Local LLM v2.10 for MasterPC — single file, Python standard library only.
+Local LLM v1.0 for MasterPC — single file, Python standard library only.
 
 v2.8 (Dec 23, 2026):
   - Automatic updates: run.bat runs updater.py at every launch. It
@@ -1896,7 +1896,7 @@ def run_pipeline(job_id, cfg, mode_set, use_search, prompt, reasoning=False):
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local LLM v2.10</title>
+<title>Local LLM v1.0</title>
 <style>
  body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
  .card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:16px;margin:14px 0}
@@ -1920,7 +1920,7 @@ PAGE = """<!doctype html>
  #helperLog strong{color:#9ec1ff}
  .exitbar{position:sticky;top:0;z-index:60;background:#111;padding:8px 0;border-bottom:1px solid #333}
 </style></head><body>
-<h2>Local LLM v2.10</h2>
+<h2>Local LLM v1.0</h2>
 <div class="exitbar"><button id="exitBtn" type="button" style="font-size:0.92em;padding:7px 14px;border-radius:999px;background:#a33327"><strong>Close everything — stop the app and LM Studio</strong></button><span id="barStatus" class="muted" style="margin-left:12px;font-size:0.92em"></span></div>
 <p class="muted">This button stays pinned at the top of the page as you scroll, so it is always within reach if you change your mind. One click closes this app and LM Studio completely, so nothing keeps running in the background. To use the app again, double-click run.bat.</p>
 <div class="card">
@@ -2359,6 +2359,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Local LLM v2.10 at http://{HOST}:{PORT}  (or use the Close everything button on the page; nothing is saved but model choices)")
+    print(f"Local LLM v1.0 at http://{HOST}:{PORT}  (or use the Close everything button on the page; nothing is saved but model choices)")
     auto_save_picks(load_config())  # v2.2: self-configure a fresh folder at startup
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
